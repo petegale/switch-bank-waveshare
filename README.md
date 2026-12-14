@@ -7,6 +7,7 @@ It has 8 relays, and each relay's output is sensed by one digital input.
 - **Power-up:** all relays off, then the last saved state is restored. If only the ESP32 restarts (a crash or flashing) the relays stay exactly as they were.
 - **Control:** PGN 127502 (Switch Bank Control) and PGN 126208 Command Group Function for PGN 127501, which is what most MFDs send.
 - **Status:** PGN 127501 (Binary Switch Bank Status), sent on every change and every 2 s, and when another device requests it.
+- **Settings:** sensing per channel, set from the touchscreen over NMEA 2000 (PGN 61184, proprietary) or from the serial console.
 - **Device:** class 30 (Electrical Distribution), function 140 (Load Controller). The claimed bus address is saved across restarts.
 
 ## Setting the switch unit ID
@@ -14,9 +15,11 @@ The ID is read from the last three columns of the 2×14 header, once at power-up
 Change the jumpers with the power off, or restart the board after changing them.
 
 ```
-top row     5V 5V G G 3V3 G SCL SDA 3V3 G  21  45  47  48
-bottom row  Vbus G DP DN 3V3 G Tx Rx 3V3 G  0   1   2   3
-                                               +1  +2  +4
+                                                         sense off
+                                                         ┌────┐
+top row     5V   5V   G    G    3V3  G    SCL  SDA  3V3  G    21   45   47   48
+bottom row  Vbus G    DP   DN   3V3  G    Tx   Rx   3V3  G    0    1    2    3
+                                                                   +1   +2   +4
 ```
 
 A jumper cap across a column (45–1, 47–2 or 48–3) adds that column's value to 1.
@@ -35,6 +38,7 @@ A wire from GPIO1, 2 or 3 to any G pin works the same way.
 
 - To override the jumpers type `id 12` in the serial console. It is saved and takes effect at once. `id auto` goes back to the jumpers.
 - The NMEA 2000 device instance and installation description ("Switch unit N") follow the ID, so the units can be told apart in an MFD's device list.
+- The [G 21] pair is the sense-off jumper, described below. It goes across the top row, not down a column.
 - Don't put a jumper on the 21–0 column. GPIO0 is the BOOT pin, and pulling it low at reset stops the board from starting.
 - Leave the TF card slot empty, because GPIO45, 47 and 48 are also its data lines.
 - The header labels come from Waveshare's photo, which shows the PoE board. Check that the print on your board matches. The serial console shows the unit ID at start-up.
@@ -50,7 +54,18 @@ Each channel reports what its digital input reads on the relay output, not what 
 | Off | Yes | Bypass: the load is fed from elsewhere | On |
 
 Fault and Bypass only show once the mismatch has lasted 500 ms.
-A spare channel with nothing wired to its input would sit in Fault, so set its entry in `SENSE_ENABLED` to `false`. It then reports its commanded state.
+A spare channel with nothing wired to its input would sit in Fault, so turn its sensing off. It then reports its commanded state.
+
+### Sensing on or off per channel
+Sensing is set for each channel and saved on the board, so it survives restarts and reflashing. Change it from:
+- the touchscreen's setup page (gear, then Set up circuits): the Sensed column for each channel
+- the serial console: `sense 3 off`, `sense all on`, or `sense` to show it
+
+`SENSE_ENABLED` in `include/config.h` is only the setting a new board starts with.
+The unit and the touchscreen exchange this setting in a proprietary NMEA 2000 message (PGN 61184), described in `include/config.h`.
+
+### Sense-off jumper
+To turn sensing off on all 8 channels at once, whatever the saved setting, fit a jumper cap across the top row of the header, between GPIO21 and the G pin to its left. Every channel then reports its commanded state, as on a board with no sense wires fitted. Fit or remove it with the power off, or restart the board afterwards. `status` in the serial console says when it's fitted.
 
 ## Wiring
 ![Wiring of one switch unit and its 16-way fuse box: the top-row fuses feed each relay, each relay output runs to the bottom-row screw in its column, and the load and sense wires leave from there](docs/wiring.svg)
@@ -66,7 +81,7 @@ Terminals are drawn where they sit on the case. `docs/wiring.html` is the same d
 - **Heavy loads:** a channel can drive the coil of a 25 A automotive relay (CH8 in the diagram). Terminal 30 gets its own 25 A fuse straight from +12 V. Use a relay with a built-in diode, or fit one across 85–86 with the band to 86, to protect the board relay's contacts. Sense terminal 87, so a failed 25 A relay shows as Fault.
 - **CAN:** connect CANH and CANL to the backbone through a drop cable. Fit the board's 120R jumper only if it is at the end of the backbone.
 
-Sensing is currently off on the demo board, because its inputs aren't wired. Once the sense wires are fitted, set `SENSE_ENABLED` back to `true` in `include/config.h`.
+A board without sense wires, such as a bench demo, needs the sense-off jumper fitted.
 
 On the bench, type `status` in the serial monitor.
 It shows each input's raw GPIO level next to the relay state.
@@ -77,6 +92,7 @@ If an input reads ON when its relay is off (and the reverse), set `DI_ACTIVE_LOW
 - `all off`
 - `status`, or `s`
 - `id 12` saves a unit ID override, `id auto` clears it, `id` shows it
+- `sense 3 off`, `sense all on` change sensing, `sense` shows it
 
 ## Board pins (Waveshare wiki)
 | Function | GPIO |

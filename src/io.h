@@ -19,3 +19,4 @@ bool io_raw(int ch);                  // raw GPIO level, for checking polarity
 
 bool io_expander_ok();                // does the TCA9554 answer on I2C?
 uint8_t io_read_unit_id();            // from the header jumpers; call once at start-up
+bool io_read_sense_off();             // sense-off jumper fitted? call once at start-up

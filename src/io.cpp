@@ -118,3 +118,11 @@ uint8_t io_read_unit_id() {
     }
     return SWITCH_UNIT_ID_BASE + bits;
 }
+
+bool io_read_sense_off() {
+    pinMode(PIN_SENSE_OFF, INPUT_PULLUP);
+    delay(2);
+    bool fitted = digitalRead(PIN_SENSE_OFF) == LOW;
+    pinMode(PIN_SENSE_OFF, INPUT);
+    return fitted;
+}

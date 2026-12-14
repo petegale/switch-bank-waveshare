@@ -58,8 +58,15 @@ static const bool DI_ACTIVE_LOW = true;
 // Per channel: is the DI wired to sense this relay? A channel with sensing off
 // reports its commanded state instead (use for spare relays with nothing wired
 // to their DI, so they don't sit in Fault).
-// Demo board: DIs not wired to the relay outputs, so sensing is off. Set back to true when wired.
-static const bool SENSE_ENABLED[NUM_CHANNELS] = { false, false, false, false, false, false, false, false };
+// This is only the default for a new board: the setting is saved on the board and
+// changed from the touchscreen's setup page or the serial console ("sense 3 off").
+static const bool SENSE_ENABLED[NUM_CHANNELS] = { true, true, true, true, true, true, true, true };
+
+// Sense-off jumper: a cap across GPIO21 and the G pin to its left (top row of
+// the header, horizontal) turns sensing off on every channel, so each channel
+// reports its commanded state. For a board with no sense wires fitted.
+// Read once at power-up, like the unit ID.
+static const int PIN_SENSE_OFF = 21;
 
 // Input must be stable this long before a change is accepted.
 static const uint32_t DEBOUNCE_MS = 30;
@@ -75,3 +82,18 @@ static const uint32_t MISMATCH_FAULT_MS = 500;
 
 // PGN 127501 is sent on every change, and at least this often.
 static const uint32_t STATUS_INTERVAL_MS = 2000;
+
+// ---------------------------------------------------------------------------
+// Settings message between the touchscreen and the switch units
+// ---------------------------------------------------------------------------
+// PGN 61184 (proprietary, single frame). Bytes:
+//   0-1  0x9FFE: manufacturer 2046 (none registered), industry 4 (marine)
+//   2    type: 1 = set sensing, 2 = request settings, 0x81 = settings report
+//   3    switch unit ID (bank instance)
+//   4    sensing, bit 0 = channel 1 (set and report)
+//   5    report only: bit 0 = sense-off jumper fitted
+// A unit sends a report to everyone at start-up, when its settings change and
+// when asked. The same layout is in the touchscreen's src/unit_msg.h.
+static const uint32_t PGN_SETTINGS = 61184;
+static const uint16_t SETTINGS_PREFIX = 0x9FFE;
+enum { SET_SENSING = 1, GET_SETTINGS = 2, SETTINGS_REPORT = 0x81 };

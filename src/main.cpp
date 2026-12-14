@@ -12,7 +12,10 @@
 //    STATUS_INTERVAL_MS. The reported state is what the digital inputs sense
 //    on the relay outputs. Commanded on but not live for MISMATCH_FAULT_MS:
 //    Error. Commanded off but live: Bypass, reported as On (the load is powered).
-//  - Serial console at 115200: "3 on", "all off", "status", "id 4", "id auto".
+//  - Sensing per channel is saved on the board, set from the touchscreen (PGN
+//    61184, see config.h) or the serial console. The sense-off jumper overrides it.
+//  - Serial console at 115200: "3 on", "all off", "status", "id 4", "id auto",
+//    "sense", "sense 3 off", "sense all on".
 
 #include <Arduino.h>
 #include <Preferences.h>
@@ -26,14 +29,20 @@ static tNMEA2000_twai NMEA2000(PIN_CAN_TX, PIN_CAN_RX);
 static Preferences prefs;
 static uint8_t bankInstance = SWITCH_UNIT_ID_BASE;   // set in setup()
 static uint8_t jumperId = SWITCH_UNIT_ID_BASE;
+static bool senseOffJumper = false;   // set in setup()
+
+static uint8_t senseMask = 0;          // saved; bit 0 = channel 1
+static bool sendSettingsNow = true;    // report the settings at start-up
+
+static bool sensing(int ch) { return ((senseMask >> ch) & 1) && !senseOffJumper; }
 static const uint8_t NO_OVERRIDE = 0xFF;
 
 // Relay state is saved this long after the last change, to spare the flash.
 static const uint32_t SAVE_DELAY_MS = 2000;
 static uint32_t relaysChangedAt = 0;   // 0 = saved
 
-static const unsigned long TransmitMessages[] = { 127501L, 0 };
-static const unsigned long ReceiveMessages[]  = { 127502L, 0 };
+static const unsigned long TransmitMessages[] = { 127501L, PGN_SETTINGS, 0 };
+static const unsigned long ReceiveMessages[]  = { 127502L, PGN_SETTINGS, 0 };
 
 static uint32_t mismatchSince[NUM_CHANNELS];   // 0 = command and sense agree
 static tN2kBinaryStatus lastSent = 0;
@@ -64,7 +73,7 @@ static const char *STATE_NAMES[] = { "OFF", "ON", "FAULT", "BYPASS" };
 
 static ChState channelState(int ch) {
     bool cmd = io_relay(ch);
-    if (!SENSE_ENABLED[ch]) return cmd ? CH_ON : CH_OFF;
+    if (!sensing(ch)) return cmd ? CH_ON : CH_OFF;
     bool live = io_sensed(ch);
     bool settled = mismatchSince[ch] != 0 && millis() - mismatchSince[ch] >= MISMATCH_FAULT_MS;
     if (cmd && !live && settled) return CH_FAULT;    // fuse blown, no supply or relay failed
@@ -86,7 +95,7 @@ static uint8_t loggedMismatch = 0;
 static void trackMismatch() {
     uint32_t now = millis();
     for (int i = 0; i < NUM_CHANNELS; i++) {
-        bool agree = !SENSE_ENABLED[i] || io_sensed(i) == io_relay(i);
+        bool agree = !sensing(i) || io_sensed(i) == io_relay(i);
         if (agree) {
             if (mismatchSince[i] && now - mismatchSince[i] >= MISMATCH_FAULT_MS) {
                 Serial.printf("Channel %d: back to normal\n", i + 1);
@@ -132,7 +141,44 @@ static void updateStatus() {
 // PGN 127502 Switch Bank Control
 // ---------------------------------------------------------------------------
 
+static void sendSettings() {
+    tN2kMsg msg;
+    msg.SetPGN(PGN_SETTINGS);
+    msg.Priority = 6;
+    msg.Destination = 0xFF;
+    msg.Add2ByteUInt(SETTINGS_PREFIX);
+    msg.AddByte(SETTINGS_REPORT);
+    msg.AddByte(bankInstance);
+    msg.AddByte(senseMask);
+    msg.AddByte(senseOffJumper ? 1 : 0);
+    msg.AddByte(0xFF);
+    msg.AddByte(0xFF);
+    NMEA2000.SendMsg(msg);
+    sendSettingsNow = false;
+}
+
+static void setSenseMask(uint8_t mask, const char *why) {
+    if (mask == senseMask) { sendSettingsNow = true; return; }
+    senseMask = mask;
+    prefs.putUChar("sense", mask);
+    Serial.printf("Sensing now %02X (%s)%s\n", mask, why,
+                  senseOffJumper ? ", but the sense-off jumper is fitted" : "");
+    sendSettingsNow = true;
+    sendNow = true;
+}
+
+static void onSettingsMessage(const tN2kMsg &msg) {
+    int i = 0;
+    if (msg.DataLen < 4 || msg.Get2ByteUInt(i) != SETTINGS_PREFIX) return;
+    uint8_t type = msg.GetByte(i);
+    uint8_t instance = msg.GetByte(i);
+    if (instance != bankInstance) return;
+    if (type == SET_SENSING && msg.DataLen >= 5) setSenseMask(msg.GetByte(i), "touchscreen");
+    else if (type == GET_SETTINGS) sendSettingsNow = true;
+}
+
 static void onMessage(const tN2kMsg &msg) {
+    if (msg.PGN == PGN_SETTINGS) { onSettingsMessage(msg); return; }
     if (msg.PGN != 127502L) return;
     unsigned char instance;
     tN2kBinaryStatus cmd;
@@ -245,10 +291,12 @@ static void printStatus() {
                   prefs.getUChar("id", NO_OVERRIDE) == NO_OVERRIDE ? "from jumpers" : "saved override",
                   NMEA2000.GetN2kSource(), NMEA2000.busOk() ? "running" : "DOWN",
                   io_expander_ok() ? "OK" : "NOT RESPONDING");
+    Serial.printf("Sensing %02X%s\n", senseMask,
+                  senseOffJumper ? ", overridden: sense-off jumper fitted, all channels report their commanded state" : "");
     for (int i = 0; i < NUM_CHANNELS; i++) {
         Serial.printf("  %d: relay %-3s  input %-3s (GPIO%d raw %s)%s  -> %s\n", i + 1,
                       io_relay(i) ? "on" : "off", io_sensed(i) ? "on" : "off", PIN_DI[i],
-                      io_raw(i) ? "HIGH" : "LOW", SENSE_ENABLED[i] ? "" : " [not sensed]",
+                      io_raw(i) ? "HIGH" : "LOW", sensing(i) ? "" : " [not sensed]",
                       STATE_NAMES[channelState(i)]);
     }
 }
@@ -266,8 +314,21 @@ static void handleSerial() {
         line[len] = 0;
         len = 0;
 
-        char target[8] = "", action[8] = "";
-        sscanf(line, "%7s %7s", target, action);
+        char target[8] = "", action[8] = "", arg[8] = "";
+        sscanf(line, "%7s %7s %7s", target, action, arg);
+        if (!strcmp(target, "sense")) {
+            if (!action[0]) { Serial.printf("Sensing %02X\n", senseMask); continue; }
+            bool on = !strcmp(arg, "on");
+            if (!on && strcmp(arg, "off") != 0) { Serial.println("Usage: sense <1-8|all> <on|off>"); continue; }
+            uint8_t bits = 0xFF;
+            if (strcmp(action, "all") != 0) {
+                int ch = atoi(action);
+                if (ch < 1 || ch > NUM_CHANNELS) { Serial.println("Channel must be 1-8 or all"); continue; }
+                bits = 1 << (ch - 1);
+            }
+            setSenseMask(on ? (senseMask | bits) : (senseMask & ~bits), "serial");
+            continue;
+        }
         if (!strcmp(target, "s") || !strcmp(target, "status")) {
             printStatus();
             continue;
@@ -280,7 +341,7 @@ static void handleSerial() {
         bool on = !strcmp(action, "on");
         bool toggle = !strcmp(action, "toggle") || !strcmp(action, "t");
         if (!on && !toggle && strcmp(action, "off") != 0) {
-            Serial.println("Commands: <1-8|all> <on|off|toggle>, status, id <0-252|auto>");
+            Serial.println("Commands: <1-8|all> <on|off|toggle>, status, id <0-252|auto>, sense <1-8|all> <on|off>");
             continue;
         }
         int first = 0, last = NUM_CHANNELS - 1;
@@ -322,6 +383,10 @@ void setup() {
     }
 
     jumperId = io_read_unit_id();
+    senseOffJumper = io_read_sense_off();
+    uint8_t defaultMask = 0;
+    for (int i = 0; i < NUM_CHANNELS; i++) if (SENSE_ENABLED[i]) defaultMask |= 1 << i;
+    senseMask = prefs.getUChar("sense", defaultMask);
     uint8_t idOverride = prefs.getUChar("id", NO_OVERRIDE);
     uint8_t addr = prefs.getUChar("addr", 40);
     uint32_t unique = (uint32_t)(ESP.getEfuseMac() & 0x1FFFFF);   // 21-bit unique number from the MAC
@@ -360,6 +425,7 @@ void loop() {
     io_poll();
     trackMismatch();
     updateStatus();
+    if (sendSettingsNow && NMEA2000.busOk()) sendSettings();
     handleSerial();
     setLed();
     saveRelaysWhenQuiet();
