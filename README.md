@@ -105,9 +105,10 @@ If an input reads ON when its relay is off (and the reverse), set `DI_ACTIVE_LOW
 ## Not done yet
 - The unit ID can't be set over the bus.
 - The firmware hasn't been tested on a live NMEA 2000 bus yet.
+- Saved sensing and the settings message (PGN 61184) build but haven't been flashed to a board yet. The bench board still runs the version with only the sense-off jumper.
 
 ## Files
 - `include/config.h`: unit ID jumper pins, board pins, input polarity, timings
-- `src/main.cpp`: NMEA 2000 set-up, the switch PGNs and the serial console
-- `src/io.cpp`: relays (TCA9554) and input debouncing
+- `src/main.cpp`: NMEA 2000 set-up, the switch PGNs, the settings message, saved sensing and the serial console
+- `src/io.cpp`: relays (TCA9554), input debouncing and reading the ID and sense-off jumpers
 - `src/n2k_twai.cpp`: NMEA 2000 library glue for the ESP32-S3's CAN controller
