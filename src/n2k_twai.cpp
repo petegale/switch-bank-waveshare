@@ -1,0 +1,65 @@
+#include "n2k_twai.h"
+#include <Arduino.h>
+#include "driver/twai.h"
+
+tNMEA2000_twai::tNMEA2000_twai(int txPin, int rxPin) : tNMEA2000(), txPin_(txPin), rxPin_(rxPin) {}
+
+bool tNMEA2000_twai::CANOpen() {
+    twai_general_config_t g = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)txPin_, (gpio_num_t)rxPin_, TWAI_MODE_NORMAL);
+    g.tx_queue_len = 40;   // a fast-packet PGN is up to 32 frames
+    g.rx_queue_len = 64;
+    twai_timing_config_t t = TWAI_TIMING_CONFIG_250KBITS();   // NMEA 2000 is 250 kbit/s
+    twai_filter_config_t f = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+
+    if (twai_driver_install(&g, &t, &f) != ESP_OK) {
+        Serial.println("CAN: driver install failed");
+        return false;
+    }
+    if (twai_start() != ESP_OK) {
+        Serial.println("CAN: start failed");
+        return false;
+    }
+    state_ = RUNNING;
+    return true;
+}
+
+bool tNMEA2000_twai::CANSendFrame(unsigned long id, unsigned char len, const unsigned char *buf, bool /*wait_sent*/) {
+    // One hardware TX queue, so frame order is kept without waiting.
+    if (state_ != RUNNING) return false;
+    twai_message_t m = {};
+    m.extd = 1;
+    m.identifier = id;
+    m.data_length_code = len > 8 ? 8 : len;
+    memcpy(m.data, buf, m.data_length_code);
+    return twai_transmit(&m, 0) == ESP_OK;
+}
+
+bool tNMEA2000_twai::CANGetFrame(unsigned long &id, unsigned char &len, unsigned char *buf) {
+    if (state_ != RUNNING) return false;
+    twai_message_t m;
+    while (twai_receive(&m, 0) == ESP_OK) {
+        if (!m.extd || m.rtr) continue;   // NMEA 2000 is 29-bit data frames only
+        id = m.identifier;
+        len = m.data_length_code > 8 ? 8 : m.data_length_code;
+        memcpy(buf, m.data, len);
+        return true;
+    }
+    return false;
+}
+
+void tNMEA2000_twai::checkBus() {
+    if (state_ == CLOSED) return;
+    twai_status_info_t s;
+    if (twai_get_status_info(&s) != ESP_OK) return;
+
+    if (s.state == TWAI_STATE_BUS_OFF && state_ == RUNNING) {
+        Serial.println("CAN: bus-off, recovering");
+        state_ = RECOVERING;
+        twai_initiate_recovery();
+    } else if (s.state == TWAI_STATE_STOPPED && state_ == RECOVERING) {
+        if (twai_start() == ESP_OK) {
+            Serial.println("CAN: recovered");
+            state_ = RUNNING;
+        }
+    }
+}

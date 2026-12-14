@@ -1,0 +1,286 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" role="img" aria-label="Wiring of the Waveshare relay unit and one 16-way dual-bus fuse box, terminals in their real positions. Top-row fuses A1 to A8 feed each relay COM. Each relay NO runs in a harness round the box to the bottom-row output screw B1 to B8, where the load wire leaves. The bottom row is normally empty for bypass. Loads return to the box's negative busbar. Channel 8 drives a 25A relay whose terminal 87 is sensed by DI8.">
+<style>
+text{font:13px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#111111}
+.b{font-weight:700}.m{fill:#5b5650}.sm{font-size:12px}.xs{font-size:10.5px;fill:#5b5650}.tg{font-size:11px;font-weight:700}
+.dim{fill:#5b5650;stroke:#5b5650}rect.dim{fill:none}.byp{stroke:#1d6fb8}.byt{fill:#1d6fb8}.acc{fill:#c8371e}
+</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+
+<path d="M284 370 H1110 V800 H319" fill="none" stroke="#d9d4cc" stroke-width="12" stroke-linejoin="round"/>
+<g fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="260" y="150" width="800" height="180" rx="8" stroke-width="2.2"/>
+<circle cx="285" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="310" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="335" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="380" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="405" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="460" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="485" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="510" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="535" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="560" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="585" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="610" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="635" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="660" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="685" cy="150" r="5" fill="#ffffff" stroke-width="1.6"/>
+<rect x="770" y="146" width="44" height="14" rx="2" stroke-width="1" class="dim"/>
+<rect x="830" y="146" width="44" height="14" rx="2" stroke-width="1" class="dim"/>
+<rect x="890" y="146" width="44" height="14" rx="2" stroke-width="1" class="dim"/>
+<circle cx="990" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="1015" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="1040" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="890" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="915" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="940" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="790" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="815" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="840" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="690" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="715" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="740" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="590" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="615" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="640" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="490" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="515" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="540" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="390" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="415" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="440" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="290" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="315" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<circle cx="340" cy="330" r="5" fill="#ffffff" stroke-width="1.6"/>
+<path d="M285 145 V112 M310 145 V112 M335 145 V112" stroke-width="1.6"/>
+<path d="M685 145 V122 M675 122 H695 M679 117 H691 M683 112 H687" stroke-width="1.6"/>
+<rect x="250" y="420" width="805" height="170" rx="8" stroke-width="2.2"/>
+<path d="M285 505 H615" stroke-width="5" stroke="#d9a400"/>
+<path d="M715 505 H1035" stroke-width="5" stroke="#d9a400"/>
+<circle cx="280" cy="505" r="6" fill="#ffffff" stroke-width="2"/>
+<circle cx="1040" cy="505" r="6" fill="#ffffff" stroke-width="2"/>
+<path d="M274 505 H262"/>
+<path d="M262 505 l-8 -9 h-44 v18 h44 z" stroke-width="1.5"/>
+<text x="232" y="509.5" class="tg" text-anchor="middle">+12V</text>
+<path d="M1046 505 H1058"/>
+<path d="M1058 505 l8 -9 h44 v18 h-44 z" stroke-width="1.5"/>
+<text x="1088" y="509.5" class="tg" text-anchor="middle">+12V</text>
+<rect x="650" y="448" width="30" height="114" rx="3" stroke-width="1.6"/>
+<circle cx="658" cy="462" r="2.6" stroke-width="1.1"/>
+<circle cx="672" cy="462" r="2.6" stroke-width="1.1"/>
+<circle cx="658" cy="483" r="2.6" stroke-width="1.1"/>
+<circle cx="672" cy="483" r="2.6" stroke-width="1.1"/>
+<circle cx="658" cy="504" r="2.6" stroke-width="1.1"/>
+<circle cx="672" cy="504" r="2.6" stroke-width="1.1"/>
+<circle cx="658" cy="525" r="2.6" stroke-width="1.1"/>
+<circle cx="672" cy="525" r="2.6" stroke-width="1.1"/>
+<circle cx="658" cy="546" r="2.6" stroke-width="1.1"/>
+<circle cx="672" cy="546" r="2.6" stroke-width="1.1"/>
+<path d="M1015 361 V379" stroke="#ffffff" stroke-width="7"/>
+<path d="M1015 335 V425"/>
+<circle cx="1015" cy="430" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M1015 435 V440" stroke-width="1.2"/><rect x="1008" y="440" width="14" height="40"/><path d="M1015 440 V480 M1015 480 V505" stroke-width="1"/>
+<path d="M1015 505 V530 M1015 570 V575" stroke-width="1" class="byp"/><rect x="1008" y="530" width="14" height="40" class="byp" stroke-dasharray="3 2"/>
+<circle cx="1015" cy="580" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M990 335 V370"/>
+<path d="M1018 584 L1025 598 V794"/>
+<path d="M1012 584 L1005 598 V678"/>
+<circle cx="1005" cy="690" r="12"/><path d="M997 682 L1013 698 M1013 682 L997 698" stroke-width="1.4"/>
+<path d="M1005 702 V706"/>
+<path d="M1005 706 V714 M995 714 H1015 M999 718 H1011 M1003 722 H1007"/>
+<path d="M915 361 V379" stroke="#ffffff" stroke-width="7"/>
+<path d="M915 335 V425"/>
+<circle cx="915" cy="430" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M915 435 V440" stroke-width="1.2"/><rect x="908" y="440" width="14" height="40"/><path d="M915 440 V480 M915 480 V505" stroke-width="1"/>
+<path d="M915 505 V530 M915 570 V575" stroke-width="1" class="byp"/><rect x="908" y="530" width="14" height="40" class="byp" stroke-dasharray="3 2"/>
+<circle cx="915" cy="580" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M890 335 V370"/>
+<path d="M918 584 L925 598 V794"/>
+<path d="M912 584 L905 598 V678"/>
+<circle cx="905" cy="690" r="12"/><path d="M897 682 L913 698 M913 682 L897 698" stroke-width="1.4"/>
+<path d="M905 702 V706"/>
+<path d="M905 706 V714 M895 714 H915 M899 718 H911 M903 722 H907"/>
+<path d="M815 361 V379" stroke="#ffffff" stroke-width="7"/>
+<path d="M815 335 V425"/>
+<circle cx="815" cy="430" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M815 435 V440" stroke-width="1.2"/><rect x="808" y="440" width="14" height="40"/><path d="M815 440 V480 M815 480 V505" stroke-width="1"/>
+<path d="M815 505 V530 M815 570 V575" stroke-width="1" class="byp"/><rect x="808" y="530" width="14" height="40" class="byp" stroke-dasharray="3 2"/>
+<circle cx="815" cy="580" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M790 335 V370"/>
+<path d="M818 584 L825 598 V794"/>
+<path d="M812 584 L805 598 V678"/>
+<circle cx="805" cy="690" r="12"/><path d="M797 682 L813 698 M813 682 L797 698" stroke-width="1.4"/>
+<path d="M805 702 V706"/>
+<path d="M805 706 V714 M795 714 H815 M799 718 H811 M803 722 H807"/>
+<path d="M715 361 V379" stroke="#ffffff" stroke-width="7"/>
+<path d="M715 335 V425"/>
+<circle cx="715" cy="430" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M715 435 V440" stroke-width="1.2"/><rect x="708" y="440" width="14" height="40"/><path d="M715 440 V480 M715 480 V505" stroke-width="1"/>
+<path d="M715 505 V530 M715 570 V575" stroke-width="1" class="byp"/><rect x="708" y="530" width="14" height="40" class="byp" stroke-dasharray="3 2"/>
+<circle cx="715" cy="580" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M690 335 V370"/>
+<path d="M718 584 L725 598 V794"/>
+<path d="M712 584 L705 598 V678"/>
+<circle cx="705" cy="690" r="12"/><path d="M697 682 L713 698 M713 682 L697 698" stroke-width="1.4"/>
+<path d="M705 702 V706"/>
+<path d="M705 706 V714 M695 714 H715 M699 718 H711 M703 722 H707"/>
+<path d="M615 361 V379" stroke="#ffffff" stroke-width="7"/>
+<path d="M615 335 V425"/>
+<circle cx="615" cy="430" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M615 435 V440" stroke-width="1.2"/><rect x="608" y="440" width="14" height="40"/><path d="M615 440 V480 M615 480 V505" stroke-width="1"/>
+<path d="M615 505 V530 M615 570 V575" stroke-width="1" class="byp"/><rect x="608" y="530" width="14" height="40" class="byp" stroke-dasharray="3 2"/>
+<circle cx="615" cy="580" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M590 335 V370"/>
+<path d="M618 584 L625 598 V794"/>
+<path d="M612 584 L605 598 V678"/>
+<circle cx="605" cy="690" r="12"/><path d="M597 682 L613 698 M613 682 L597 698" stroke-width="1.4"/>
+<path d="M605 702 V706"/>
+<path d="M605 706 V714 M595 714 H615 M599 718 H611 M603 722 H607"/>
+<path d="M515 361 V379" stroke="#ffffff" stroke-width="7"/>
+<path d="M515 335 V425"/>
+<circle cx="515" cy="430" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M515 435 V440" stroke-width="1.2"/><rect x="508" y="440" width="14" height="40"/><path d="M515 440 V480 M515 480 V505" stroke-width="1"/>
+<path d="M515 505 V530 M515 570 V575" stroke-width="1" class="byp"/><rect x="508" y="530" width="14" height="40" class="byp" stroke-dasharray="3 2"/>
+<circle cx="515" cy="580" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M490 335 V370"/>
+<path d="M518 584 L525 598 V794"/>
+<path d="M512 584 L505 598 V678"/>
+<circle cx="505" cy="690" r="12"/><path d="M497 682 L513 698 M513 682 L497 698" stroke-width="1.4"/>
+<path d="M505 702 V706"/>
+<path d="M505 706 V714 M495 714 H515 M499 718 H511 M503 722 H507"/>
+<path d="M415 361 V379" stroke="#ffffff" stroke-width="7"/>
+<path d="M415 335 V425"/>
+<circle cx="415" cy="430" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M415 435 V440" stroke-width="1.2"/><rect x="408" y="440" width="14" height="40"/><path d="M415 440 V480 M415 480 V505" stroke-width="1"/>
+<path d="M415 505 V530 M415 570 V575" stroke-width="1" class="byp"/><rect x="408" y="530" width="14" height="40" class="byp" stroke-dasharray="3 2"/>
+<circle cx="415" cy="580" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M390 335 V370"/>
+<path d="M418 584 L425 598 V794"/>
+<path d="M412 584 L405 598 V678"/>
+<circle cx="405" cy="690" r="12"/><path d="M397 682 L413 698 M413 682 L397 698" stroke-width="1.4"/>
+<path d="M405 702 V706"/>
+<path d="M405 706 V714 M395 714 H415 M399 718 H411 M403 722 H407"/>
+<path d="M315 361 V379" stroke="#ffffff" stroke-width="7"/>
+<path d="M315 335 V425"/>
+<circle cx="315" cy="430" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M315 435 V440" stroke-width="1.2"/><rect x="308" y="440" width="14" height="40"/><path d="M315 440 V480 M315 480 V505" stroke-width="1"/>
+<path d="M315 505 V530 M315 570 V575" stroke-width="1" class="byp"/><rect x="308" y="530" width="14" height="40" class="byp" stroke-dasharray="3 2"/>
+<circle cx="315" cy="580" r="5" fill="#ffffff" stroke-width="1.8"/>
+<path d="M290 335 V370"/>
+<path d="M318 584 L325 598 V794"/>
+<path d="M312 584 L305 598 V680"/>
+<rect x="180" y="680" width="138" height="50" rx="4"/>
+<path d="M180 705 H170 M120 705 H104"/>
+<rect x="120" y="698" width="50" height="14"/><path d="M120 705 H170" stroke-width="1"/>
+<path d="M104 705 l-8 -9 h-44 v18 h44 z" stroke-width="1.5"/>
+<text x="74" y="709.5" class="tg" text-anchor="middle">+12V</text>
+<path d="M295 730 V738"/>
+<path d="M295 738 V746 M285 746 H305 M289 750 H301 M293 754 H297"/>
+<path d="M200 730 V758"/>
+<circle cx="200" cy="770" r="12"/><path d="M192 762 L208 778 M208 762 L192 778" stroke-width="1.4"/>
+<path d="M200 782 V786"/>
+<path d="M200 786 V794 M190 794 H210 M194 798 H206 M198 802 H202"/>
+</g>
+<g fill="none" stroke="#c8371e" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round">
+<path d="M1110 364 V80 H635 V145"/>
+<path d="M200 745 H25 V60 H460 V145"/>
+</g>
+<g fill="#c8371e"><circle cx="200" cy="745" r="4.5"/></g>
+<text x="285" y="174" class="sm" text-anchor="middle">⏚</text>
+<text x="310" y="174" class="sm" text-anchor="middle">L</text>
+<text x="335" y="174" class="sm" text-anchor="middle">H</text>
+<text x="380" y="174" class="sm" text-anchor="middle">−</text>
+<text x="405" y="174" class="sm" text-anchor="middle">+</text>
+<text x="460" y="174" class="sm" text-anchor="middle">DI8</text>
+<text x="485" y="174" class="sm" text-anchor="middle">DI7</text>
+<text x="510" y="174" class="sm" text-anchor="middle">DI6</text>
+<text x="535" y="174" class="sm" text-anchor="middle">DI5</text>
+<text x="560" y="174" class="sm" text-anchor="middle">DI4</text>
+<text x="585" y="174" class="sm" text-anchor="middle">DI3</text>
+<text x="610" y="174" class="sm" text-anchor="middle">DI2</text>
+<text x="635" y="174" class="sm" text-anchor="middle">DI1</text>
+<text x="660" y="174" class="xs" text-anchor="middle" style="font-size:9.5px">DGND</text>
+<text x="685" y="174" class="xs" text-anchor="middle" style="font-size:9.5px">COM</text>
+<text x="310" y="104" class="sm" text-anchor="middle">NMEA 2000</text>
+<text x="392" y="200" class="sm dim" text-anchor="middle">7–36V</text>
+<text x="392" y="214" class="sm dim" text-anchor="middle">not shown</text>
+<text x="792" y="176" class="sm dim" text-anchor="middle">USB</text>
+<text x="852" y="176" class="sm dim" text-anchor="middle">ETH</text>
+<text x="912" y="176" class="sm dim" text-anchor="middle">ANT</text>
+<text x="660" y="250" class="b" text-anchor="middle">Waveshare ESP32-S3-ETH-8DI-8RO-C · unit 1</text>
+<text x="660" y="268" class="m" text-anchor="middle">terminals as on the case, labels facing you</text>
+<text x="1015" y="296" class="b" text-anchor="middle">CH1</text>
+<text x="990" y="316" class="xs" text-anchor="middle">NO</text>
+<text x="1015" y="316" class="xs" text-anchor="middle">COM</text>
+<text x="1040" y="316" class="xs" text-anchor="middle">NC</text>
+<text x="1026" y="465" class="sm">A1</text>
+<text x="1026" y="555" class="sm byt">B1</text>
+<text x="1017" y="742" class="sm" text-anchor="end">Nav</text>
+<text x="915" y="296" class="b" text-anchor="middle">CH2</text>
+<text x="890" y="316" class="xs" text-anchor="middle">NO</text>
+<text x="915" y="316" class="xs" text-anchor="middle">COM</text>
+<text x="940" y="316" class="xs" text-anchor="middle">NC</text>
+<text x="926" y="465" class="sm">A2</text>
+<text x="926" y="555" class="sm byt">B2</text>
+<text x="917" y="742" class="sm" text-anchor="end">Tri</text>
+<text x="815" y="296" class="b" text-anchor="middle">CH3</text>
+<text x="790" y="316" class="xs" text-anchor="middle">NO</text>
+<text x="815" y="316" class="xs" text-anchor="middle">COM</text>
+<text x="840" y="316" class="xs" text-anchor="middle">NC</text>
+<text x="826" y="465" class="sm">A3</text>
+<text x="826" y="555" class="sm byt">B3</text>
+<text x="817" y="742" class="sm" text-anchor="end">Stern</text>
+<text x="715" y="296" class="b" text-anchor="middle">CH4</text>
+<text x="690" y="316" class="xs" text-anchor="middle">NO</text>
+<text x="715" y="316" class="xs" text-anchor="middle">COM</text>
+<text x="740" y="316" class="xs" text-anchor="middle">NC</text>
+<text x="726" y="465" class="sm">A4</text>
+<text x="726" y="555" class="sm byt">B4</text>
+<text x="717" y="742" class="sm" text-anchor="end">Anchor</text>
+<text x="615" y="296" class="b" text-anchor="middle">CH5</text>
+<text x="590" y="316" class="xs" text-anchor="middle">NO</text>
+<text x="615" y="316" class="xs" text-anchor="middle">COM</text>
+<text x="640" y="316" class="xs" text-anchor="middle">NC</text>
+<text x="626" y="465" class="sm">A5</text>
+<text x="626" y="555" class="sm byt">B5</text>
+<text x="617" y="742" class="sm" text-anchor="end">Deck</text>
+<text x="515" y="296" class="b" text-anchor="middle">CH6</text>
+<text x="490" y="316" class="xs" text-anchor="middle">NO</text>
+<text x="515" y="316" class="xs" text-anchor="middle">COM</text>
+<text x="540" y="316" class="xs" text-anchor="middle">NC</text>
+<text x="526" y="465" class="sm">A6</text>
+<text x="526" y="555" class="sm byt">B6</text>
+<text x="517" y="742" class="sm" text-anchor="end">Steam</text>
+<text x="415" y="296" class="b" text-anchor="middle">CH7</text>
+<text x="390" y="316" class="xs" text-anchor="middle">NO</text>
+<text x="415" y="316" class="xs" text-anchor="middle">COM</text>
+<text x="440" y="316" class="xs" text-anchor="middle">NC</text>
+<text x="426" y="465" class="sm">A7</text>
+<text x="426" y="555" class="sm byt">B7</text>
+<text x="417" y="742" class="sm" text-anchor="end">Cabin 1</text>
+<text x="315" y="296" class="b" text-anchor="middle">CH8</text>
+<text x="290" y="316" class="xs" text-anchor="middle">NO</text>
+<text x="315" y="316" class="xs" text-anchor="middle">COM</text>
+<text x="340" y="316" class="xs" text-anchor="middle">NC</text>
+<text x="326" y="465" class="sm">A8</text>
+<text x="326" y="555" class="sm byt">B8</text>
+<text x="240" y="452" class="b" text-anchor="end">16-way dual-bus</text>
+<text x="240" y="467" class="b" text-anchor="end">fuse box</text>
+<text x="240" y="548" class="sm" text-anchor="end">top row A: load fuses</text>
+<text x="240" y="563" class="sm byt" text-anchor="end">bottom row B: bypass,</text>
+<text x="240" y="577" class="sm byt" text-anchor="end">normally empty</text>
+<text x="665" y="442" class="b" text-anchor="middle">−</text>
+<text x="1124" y="560" class="sm" style="fill:#5b5650">harness:</text>
+<text x="1124" y="574" class="sm" style="fill:#5b5650">NO1–8 +</text>
+<text x="1124" y="588" class="sm" style="fill:#5b5650">sense</text>
+<text x="1118" y="210" class="sm acc">sense CH1–7</text>
+<text x="1118" y="224" class="sm acc">to DI1–DI7</text>
+<text x="30" y="52" class="sm acc">sense CH8, from terminal 87</text>
+<text x="700" y="126" class="sm">0V</text>
+<text x="249" y="709" class="b" text-anchor="middle">25A relay</text>
+<text x="305" y="676" class="xs" text-anchor="middle">86</text>
+<text x="186" y="701" class="xs">30</text>
+<text x="206" y="726" class="xs">87</text>
+<text x="290" y="726" class="xs" text-anchor="end">85</text>
+<text x="145" y="692" class="sm" text-anchor="middle">25A fuse</text>
+<text x="218" y="774" class="sm">25A load</text>
+</svg>

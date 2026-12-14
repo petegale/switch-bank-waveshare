@@ -1,0 +1,366 @@
+// NMEA 2000 digital switch unit on a Waveshare ESP32-S3-ETH-8DI-8RO-C.
+//
+//  - Relays 1..8 are channels 1..8 of one switch bank. The bank instance is the
+//    switch unit ID, set by header jumpers (see config.h) unless a saved
+//    override is set from the serial console.
+//  - All relays are off at power-up, then the last saved state is restored.
+//    If only the ESP32 restarts (crash, watchdog, flashing), the relays are
+//    left exactly as they were.
+//  - Controlled by PGN 127502 (Switch Bank Control) and by PGN 126208
+//    Command Group Function targeting PGN 127501 (what most MFDs send).
+//  - Reports PGN 127501 (Binary Switch Bank Status) on change and every
+//    STATUS_INTERVAL_MS. The reported state is what the digital inputs sense
+//    on the relay outputs. Commanded on but not live for MISMATCH_FAULT_MS:
+//    Error. Commanded off but live: Bypass, reported as On (the load is powered).
+//  - Serial console at 115200: "3 on", "all off", "status", "id 4", "id auto".
+
+#include <Arduino.h>
+#include <Preferences.h>
+#include <N2kMessages.h>
+#include <N2kGroupFunction.h>
+#include "config.h"
+#include "io.h"
+#include "n2k_twai.h"
+
+static tNMEA2000_twai NMEA2000(PIN_CAN_TX, PIN_CAN_RX);
+static Preferences prefs;
+static uint8_t bankInstance = SWITCH_UNIT_ID_BASE;   // set in setup()
+static uint8_t jumperId = SWITCH_UNIT_ID_BASE;
+static const uint8_t NO_OVERRIDE = 0xFF;
+
+// Relay state is saved this long after the last change, to spare the flash.
+static const uint32_t SAVE_DELAY_MS = 2000;
+static uint32_t relaysChangedAt = 0;   // 0 = saved
+
+static const unsigned long TransmitMessages[] = { 127501L, 0 };
+static const unsigned long ReceiveMessages[]  = { 127502L, 0 };
+
+static uint32_t mismatchSince[NUM_CHANNELS];   // 0 = command and sense agree
+static tN2kBinaryStatus lastSent = 0;
+static uint32_t lastSentAt = 0;
+static bool sendNow = true;
+
+// ---------------------------------------------------------------------------
+// Switching and status
+// ---------------------------------------------------------------------------
+
+static void setChannel(int ch, bool on, const char *source) {
+    if (ch < 0 || ch >= NUM_CHANNELS) return;
+    if (io_relay(ch) == on) return;
+    Serial.printf("Relay %d %s (%s)\n", ch + 1, on ? "ON" : "OFF", source);
+    io_set_relay(ch, on);
+    relaysChangedAt = millis() | 1;
+}
+
+static void saveRelaysWhenQuiet() {
+    if (relaysChangedAt && millis() - relaysChangedAt >= SAVE_DELAY_MS) {
+        relaysChangedAt = 0;
+        if (prefs.getUChar("relays", 0) != io_relay_bits()) prefs.putUChar("relays", io_relay_bits());
+    }
+}
+
+enum ChState { CH_OFF, CH_ON, CH_FAULT, CH_BYPASS };
+static const char *STATE_NAMES[] = { "OFF", "ON", "FAULT", "BYPASS" };
+
+static ChState channelState(int ch) {
+    bool cmd = io_relay(ch);
+    if (!SENSE_ENABLED[ch]) return cmd ? CH_ON : CH_OFF;
+    bool live = io_sensed(ch);
+    bool settled = mismatchSince[ch] != 0 && millis() - mismatchSince[ch] >= MISMATCH_FAULT_MS;
+    if (cmd && !live && settled) return CH_FAULT;    // fuse blown, no supply or relay failed
+    if (!cmd && live && settled) return CH_BYPASS;   // fed from elsewhere
+    return live ? CH_ON : CH_OFF;
+}
+
+static tN2kOnOff channelStatus(int ch) {
+    switch (channelState(ch)) {
+        case CH_FAULT:  return N2kOnOff_Error;
+        case CH_ON:
+        case CH_BYPASS: return N2kOnOff_On;
+        default:        return N2kOnOff_Off;
+    }
+}
+
+static uint8_t loggedMismatch = 0;
+
+static void trackMismatch() {
+    uint32_t now = millis();
+    for (int i = 0; i < NUM_CHANNELS; i++) {
+        bool agree = !SENSE_ENABLED[i] || io_sensed(i) == io_relay(i);
+        if (agree) {
+            if (mismatchSince[i] && now - mismatchSince[i] >= MISMATCH_FAULT_MS) {
+                Serial.printf("Channel %d: back to normal\n", i + 1);
+            }
+            mismatchSince[i] = 0;
+        } else if (mismatchSince[i] == 0) {
+            mismatchSince[i] = now | 1;
+        } else if (now - mismatchSince[i] >= MISMATCH_FAULT_MS && !(loggedMismatch & (1 << i))) {
+            loggedMismatch |= 1 << i;
+            if (io_relay(i)) Serial.printf("Channel %d: FAULT, relay on but output not live\n", i + 1);
+            else             Serial.printf("Channel %d: BYPASS, relay off but output live\n", i + 1);
+        }
+        if (mismatchSince[i] == 0) loggedMismatch &= ~(1 << i);
+    }
+}
+
+static tN2kBinaryStatus bankStatus() {
+    tN2kBinaryStatus s;
+    N2kResetBinaryStatus(s);   // channels 9..28: unavailable
+    for (int i = 0; i < NUM_CHANNELS; i++) {
+        N2kSetStatusBinaryOnStatus(s, channelStatus(i), i + 1);
+    }
+    return s;
+}
+
+static void sendStatus(tN2kBinaryStatus s) {
+    tN2kMsg msg;
+    SetN2kPGN127501(msg, bankInstance, s);
+    NMEA2000.SendMsg(msg);
+    lastSent = s;
+    lastSentAt = millis();
+}
+
+static void updateStatus() {
+    tN2kBinaryStatus s = bankStatus();
+    if (sendNow || s != lastSent || millis() - lastSentAt >= STATUS_INTERVAL_MS) {
+        sendNow = false;
+        sendStatus(s);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// PGN 127502 Switch Bank Control
+// ---------------------------------------------------------------------------
+
+static void onMessage(const tN2kMsg &msg) {
+    if (msg.PGN != 127502L) return;
+    unsigned char instance;
+    tN2kBinaryStatus cmd;
+    if (!ParseN2kPGN127502(msg, instance, cmd) || instance != bankInstance) return;
+    for (int i = 0; i < NUM_CHANNELS; i++) {
+        tN2kOnOff v = N2kGetStatusOnBinaryStatus(cmd, i + 1);
+        if (v == N2kOnOff_On || v == N2kOnOff_Off) setChannel(i, v == N2kOnOff_On, "127502");
+    }
+}
+
+// ---------------------------------------------------------------------------
+// PGN 126208 Command Group Function for PGN 127501
+// Field 1 is the bank instance, fields 2..29 are indicators 1..28.
+// Each field value takes one byte in the command.
+// ---------------------------------------------------------------------------
+
+class tGroupFunction127501 : public tN2kGroupFunctionHandler {
+public:
+    explicit tGroupFunction127501(tNMEA2000 *n2k) : tN2kGroupFunctionHandler(n2k, 127501L) {}
+
+protected:
+    bool HandleCommand(const tN2kMsg &msg, uint8_t /*PrioritySetting*/, uint8_t pairs, int iDev) override {
+        static const int MAX_PAIRS = 32;
+        uint8_t field[MAX_PAIRS], value[MAX_PAIRS];
+        int n = pairs > MAX_PAIRS ? MAX_PAIRS : pairs;
+        int Index;
+        StartParseCommandPairParameters(msg, Index);
+
+        int parsed = 0;
+        for (; parsed < n; parsed++) {
+            field[parsed] = msg.GetByte(Index);
+            if (field[parsed] < 1 || field[parsed] > 29) break;   // unknown field: size unknown, stop
+            value[parsed] = msg.GetByte(Index);
+        }
+
+        bool instanceOk = true;
+        for (int i = 0; i < parsed; i++) {
+            if (field[i] == 1 && value[i] != bankInstance) instanceOk = false;
+        }
+
+        tN2kMsg ack;
+        SetStartAcknowledge(ack, msg.Source, PGN, N2kgfPGNec_Acknowledge, N2kgfTPec_Acknowledge, pairs);
+        for (int i = 0; i < pairs; i++) {
+            tN2kGroupFunctionParameterErrorCode ec = N2kgfpec_Acknowledge;
+            if (i >= parsed) {
+                ec = N2kgfpec_InvalidRequestOrCommandParameterField;
+            } else if (!instanceOk) {
+                ec = N2kgfpec_RequestOrCommandParameterOutOfRange;
+            } else if (field[i] >= 2) {
+                int ch = field[i] - 2;   // indicator 1 is field 2
+                uint8_t v = value[i] & 0x03;
+                if (ch >= NUM_CHANNELS || v > N2kOnOff_On) {
+                    ec = N2kgfpec_RequestOrCommandParameterOutOfRange;
+                } else {
+                    setChannel(ch, v == N2kOnOff_On, "126208");
+                }
+            }
+            AddAcknowledgeParameter(ack, i, ec);
+        }
+        if (!tNMEA2000::IsBroadcast(msg.Destination)) pNMEA2000->SendMsg(ack, iDev);
+        return true;
+    }
+};
+
+static tGroupFunction127501 gf127501(&NMEA2000);
+
+static bool onIsoRequest(unsigned long pgn, unsigned char /*requester*/, int /*iDev*/) {
+    if (pgn != 127501L) return false;
+    sendStatus(bankStatus());
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// Unit ID: jumpers, unless an override is saved
+// ---------------------------------------------------------------------------
+
+static void applyUnitId(uint8_t id) {
+    bankInstance = id;
+    // Device instance follows the unit ID, so MFD device lists tell the units apart.
+    NMEA2000.SetDeviceInformationInstances(id & 0x07, id >> 3, 0);
+    char desc[24];
+    snprintf(desc, sizeof(desc), "Switch unit %u", id);
+    NMEA2000.SetInstallationDescription1(desc);
+    sendNow = true;
+}
+
+static void setIdOverride(const char *arg) {
+    if (!strcmp(arg, "auto")) {
+        prefs.remove("id");
+        applyUnitId(jumperId);
+        Serial.printf("ID override cleared: switch unit %u from jumpers\n", jumperId);
+        return;
+    }
+    int id = atoi(arg);
+    if (!isdigit((unsigned char)arg[0]) || id > 252) {
+        Serial.println("Usage: id <0-252> | id auto");
+        return;
+    }
+    prefs.putUChar("id", id);
+    applyUnitId(id);
+    Serial.printf("ID override saved: switch unit %d\n", id);
+}
+
+// ---------------------------------------------------------------------------
+// Serial console
+// ---------------------------------------------------------------------------
+
+static void printStatus() {
+    Serial.printf("Switch unit %u (%s), N2K address %u, CAN %s, relay expander %s\n", bankInstance,
+                  prefs.getUChar("id", NO_OVERRIDE) == NO_OVERRIDE ? "from jumpers" : "saved override",
+                  NMEA2000.GetN2kSource(), NMEA2000.busOk() ? "running" : "DOWN",
+                  io_expander_ok() ? "OK" : "NOT RESPONDING");
+    for (int i = 0; i < NUM_CHANNELS; i++) {
+        Serial.printf("  %d: relay %-3s  input %-3s (GPIO%d raw %s)%s  -> %s\n", i + 1,
+                      io_relay(i) ? "on" : "off", io_sensed(i) ? "on" : "off", PIN_DI[i],
+                      io_raw(i) ? "HIGH" : "LOW", SENSE_ENABLED[i] ? "" : " [not sensed]",
+                      STATE_NAMES[channelState(i)]);
+    }
+}
+
+static void handleSerial() {
+    static char line[32];
+    static int len = 0;
+    while (Serial.available()) {
+        char c = Serial.read();
+        if (c != '\n' && c != '\r') {
+            if (len < (int)sizeof(line) - 1) line[len++] = tolower(c);
+            continue;
+        }
+        if (len == 0) continue;
+        line[len] = 0;
+        len = 0;
+
+        char target[8] = "", action[8] = "";
+        sscanf(line, "%7s %7s", target, action);
+        if (!strcmp(target, "s") || !strcmp(target, "status")) {
+            printStatus();
+            continue;
+        }
+        if (!strcmp(target, "id")) {
+            if (action[0]) setIdOverride(action);
+            else Serial.printf("Switch unit %u (jumpers say %u)\n", bankInstance, jumperId);
+            continue;
+        }
+        bool on = !strcmp(action, "on");
+        bool toggle = !strcmp(action, "toggle") || !strcmp(action, "t");
+        if (!on && !toggle && strcmp(action, "off") != 0) {
+            Serial.println("Commands: <1-8|all> <on|off|toggle>, status, id <0-252|auto>");
+            continue;
+        }
+        int first = 0, last = NUM_CHANNELS - 1;
+        if (strcmp(target, "all") != 0) {
+            int ch = atoi(target);
+            if (ch < 1 || ch > NUM_CHANNELS) { Serial.println("Channel must be 1-8 or all"); continue; }
+            first = last = ch - 1;
+        }
+        for (int i = first; i <= last; i++) setChannel(i, toggle ? !io_relay(i) : on, "serial");
+    }
+}
+
+// ---------------------------------------------------------------------------
+
+static void setLed() {
+    static int shown = -1;
+    int want = NMEA2000.busOk() ? 1 : 0;
+    if (want == shown) return;
+    shown = want;
+    if (want) rgbLedWrite(PIN_STATUS_LED, 0, 12, 0);   // dim green: on the bus
+    else      rgbLedWrite(PIN_STATUS_LED, 20, 0, 0);   // red: CAN down
+}
+
+void setup() {
+    Serial.begin(115200);
+    delay(200);
+
+    prefs.begin("n2k", false);
+
+    IoStart start = io_begin();
+    if (start == IO_FAIL) Serial.println("TCA9554 relay expander not responding at 0x20");
+    if (start == IO_POWER_UP) {
+        // Off at power-up, then restore the last saved state.
+        uint8_t saved = prefs.getUChar("relays", 0);
+        for (int i = 0; i < NUM_CHANNELS; i++) {
+            if (saved & (1 << i)) setChannel(i, true, "restored");
+        }
+        relaysChangedAt = 0;
+    }
+
+    jumperId = io_read_unit_id();
+    uint8_t idOverride = prefs.getUChar("id", NO_OVERRIDE);
+    uint8_t addr = prefs.getUChar("addr", 40);
+    uint32_t unique = (uint32_t)(ESP.getEfuseMac() & 0x1FFFFF);   // 21-bit unique number from the MAC
+    char serial[16];
+    snprintf(serial, sizeof(serial), "%06lX", (unsigned long)unique);
+
+    NMEA2000.SetN2kCANSendFrameBufSize(150);
+    NMEA2000.SetN2kCANReceiveFrameBufSize(150);
+    NMEA2000.SetProductInformation(serial, 1001, "8-ch Switch Unit", "0.1.0", "ESP32-S3-ETH-8DI-8RO-C", 1);
+    // Class 30 Electrical Distribution, function 140 Load Controller; 2046 = no registered manufacturer
+    NMEA2000.SetDeviceInformation(unique, 140, 30, 2046);
+    applyUnitId(idOverride == NO_OVERRIDE ? jumperId : idOverride);
+    NMEA2000.SetMode(tNMEA2000::N2km_ListenAndNode, addr);
+    NMEA2000.EnableForward(false);
+    NMEA2000.ExtendTransmitMessages(TransmitMessages);
+    NMEA2000.ExtendReceiveMessages(ReceiveMessages);
+    NMEA2000.SetMsgHandler(onMessage);
+    NMEA2000.SetISORqstHandler(onIsoRequest);
+    NMEA2000.AddGroupFunctionHandler(&gf127501);
+
+    if (!NMEA2000.Open()) Serial.println("NMEA 2000 open failed");
+
+    Serial.printf("NMEA 2000 switch unit %u, serial %s, relays %s\n", bankInstance, serial,
+                  start == IO_KEPT ? "kept from before restart" : "restored from saved state");
+    printStatus();
+}
+
+void loop() {
+    NMEA2000.ParseMessages();
+    NMEA2000.checkBus();
+    if (NMEA2000.ReadResetAddressChanged()) {
+        prefs.putUChar("addr", NMEA2000.GetN2kSource());
+        Serial.printf("N2K address now %u\n", NMEA2000.GetN2kSource());
+    }
+
+    io_poll();
+    trackMismatch();
+    updateStatus();
+    handleSerial();
+    setLed();
+    saveRelaysWhenQuiet();
+}
