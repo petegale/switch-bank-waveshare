@@ -395,7 +395,7 @@ void setup() {
 
     NMEA2000.SetN2kCANSendFrameBufSize(150);
     NMEA2000.SetN2kCANReceiveFrameBufSize(150);
-    NMEA2000.SetProductInformation(serial, 1001, "8-ch Switch Unit", "0.1.0", "ESP32-S3-ETH-8DI-8RO-C", 1);
+    NMEA2000.SetProductInformation(serial, 1001, "8-ch Switch Unit", "0.2.0", "ESP32-S3-ETH-8DI-8RO-C", 1);
     // Class 30 Electrical Distribution, function 140 Load Controller; 2046 = no registered manufacturer
     NMEA2000.SetDeviceInformation(unique, 140, 30, 2046);
     applyUnitId(idOverride == NO_OVERRIDE ? jumperId : idOverride);

@@ -2,6 +2,7 @@
 
 Firmware for the Waveshare ESP32-S3-ETH-8DI-8RO-C (the CAN version) that makes the board an NMEA 2000 digital switching bank.
 It has 8 relays, and each relay's output is sensed by one digital input.
+It's switched from the [touchscreen switch panel](https://github.com/petegale/switch-controller), or from any chart plotter that supports NMEA 2000 digital switching.
 
 - **Switch unit ID 1–8**, set by jumpers on the internal header (see below), or any ID from 0 to 252 saved from the serial console. The ID is the switch bank instance, and the 8 relays are its channels 1–8.
 - **Power-up:** all relays off, then the last saved state is restored. If only the ESP32 restarts (a crash or flashing) the relays stay exactly as they were.
@@ -9,6 +10,22 @@ It has 8 relays, and each relay's output is sensed by one digital input.
 - **Status:** PGN 127501 (Binary Switch Bank Status), sent on every change and every 2 s, and when another device requests it.
 - **Settings:** sensing per channel, set from the touchscreen over NMEA 2000 (PGN 61184, proprietary) or from the serial console.
 - **Device:** class 30 (Electrical Distribution), function 140 (Load Controller). The claimed bus address is saved across restarts.
+
+## Download and flash
+Firmware, ready to flash: [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/latest/download/switch-unit.bin) (all versions are on the [releases page](https://github.com/petegale/switch-bank-waveshare/releases)).
+
+No software to install: use Chrome or Edge on a computer.
+1. Download the file for your board (above).
+2. Plug the board into the computer with a USB-C cable.
+3. Open the [ESP flasher](https://espressif.github.io/esptool-js/), click **Connect** and pick the board's port. It's usually called "USB JTAG/serial debug unit".
+4. Set **Flash Address** to `0x0`, choose the downloaded file and click **Program**. It takes a minute or two.
+5. When it finishes, press the board's RESET button, or unplug it and plug it back in.
+
+If Connect doesn't find the board, hold BOOT, press and release RESET, let go of BOOT and try again.
+
+Flashing resets the settings saved on the board: the unit ID override, sensing per channel and the saved relay states. The relays come up off. Set the ID and sensing again afterwards if you'd changed them.
+
+To build it yourself, open this folder in VS Code with the pioarduino extension, then Build and Upload.
 
 ## Setting the switch unit ID
 The ID is read from the last three columns of the 2×14 header, once at power-up.
