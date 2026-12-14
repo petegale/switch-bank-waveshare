@@ -92,11 +92,42 @@ Terminals are drawn where they sit on the case. `docs/wiring.html` is the same d
 - **Fuse box:** one 16-way dual-bus blade box per unit (Switch Electronics, "16 Way Dual Battery Standard Blade Fuse Box + Negative Busbar 100A"). Two rows of 8, a screw on every output and a negative busbar in the middle. Its two + buses each feed four columns, so link both studs to the +12V feed.
 - **Top row, load fuses:** each fuse feeds its relay's COM terminal. The relays are rated 10 A at 30 V DC, so no fuse above 10 A, and size each fuse to its cable as well.
 - **Bottom row, junction and bypass:** each relay's NO runs on one wire to the bottom-row screw in its column, and the load wire and sense wire leave from the same screw, so each relay terminal takes one wire.
-  The bottom row is normally empty. To bypass a relay, move its fuse down one row. Never fit both: two fuses in parallel no longer protect the cable.
+  The bottom row's fuse holders are normally empty. They are the bypass, described below.
 - **Negative busbar:** load negatives, the unit's input COM and the 25 A relay's terminal 85 all return here.
 - **Sense:** DIn is wired to channel n's bottom-row screw. Crimp the thin sense wire into the load wire's ring and run it back with the NO wire. Connect the DI block's COM terminal to the negative busbar and leave DGND unconnected. The inputs accept 5–36 V.
 - **Heavy loads:** a channel can drive the coil of a 25 A automotive relay (CH8 in the diagram). Terminal 30 gets its own 25 A fuse straight from +12 V. Use a relay with a built-in diode, or fit one across 85–86 with the band to 86, to protect the board relay's contacts. Sense terminal 87, so a failed 25 A relay shows as Fault.
 - **CAN:** connect CANH and CANL to the backbone through a drop cable. Fit the board's 120R jumper only if it is at the end of the backbone.
+
+### Bypass fuses: the safety fallback
+Every circuit can be powered without the switch unit, by moving one fuse.
+This is a critical safety feature. The relay board, its power supply, the touchscreen and the NMEA 2000 bus can all fail, and nav lights, VHF, instruments or a bilge pump must still be switchable when they do.
+The bypass needs no electronics, no tools and no rewiring.
+
+How it works, for channel n:
+
+```
+Normal:    +12V ── top fuse An ── relay COM ─ relay ─ NO ── bottom screw Bn ── load
+Bypassed:  +12V ── bottom fuse Bn ──────────────────────── bottom screw Bn ── load
+                   (top fuse An removed, so the relay is out of the circuit)
+```
+
+The bottom-row holder in each column feeds the same screw the relay's output goes to.
+Moving the fuse from An down to Bn feeds the load straight from the +12V bus.
+
+**To bypass a circuit:** pull fuse An and push it into Bn, the slot directly below.
+**To put it back:** move the fuse back up from Bn to An.
+**To turn a bypassed circuit off:** pull its fuse. Nothing else switches it.
+
+Rules:
+- **Never fit both An and Bn.** With both in, the circuit has two fuses in parallel, so twice the current can flow before either blows and the cable is no longer protected. Always move the fuse; don't add a second one.
+- **Use the same fuse rating in Bn as in An.** The fuse protects the cable, and that doesn't change when the relay is bypassed.
+- **A relay stuck on** (welded contacts) can't be switched off from the screen. Pull fuse An to turn the circuit off.
+- **The 25 A relay channel (CH8 in the diagram)** is different: B8 only powers the 25 A relay's coil, so bypassing it doesn't help if the 25 A relay itself fails. Carry a spare 25 A relay for that circuit.
+
+What the screen shows: a bypassed circuit's sense input still sees the load powered, so it shows On, and tapping it doesn't turn it off.
+This is the Bypass state in the table above. With sensing off for that channel, the screen shows the relay's state instead, so it may wrongly show Off.
+
+When commissioning, try the bypass on every essential circuit, and label the fuse box lid with which column is which circuit.
 
 A board without sense wires, such as a bench demo, needs the sense-off jumper fitted.
 
