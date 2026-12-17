@@ -19,6 +19,7 @@
 
 #include <Arduino.h>
 #include <Preferences.h>
+#include <esp_task_wdt.h>
 #include <N2kMessages.h>
 #include <N2kGroupFunction.h>
 #include "config.h"
@@ -56,8 +57,8 @@ static bool sendNow = true;
 static void setChannel(int ch, bool on, const char *source) {
     if (ch < 0 || ch >= NUM_CHANNELS) return;
     if (io_relay(ch) == on) return;
+    if (!io_set_relay(ch, on)) return;   // reason already printed; status still shows the old state
     Serial.printf("Relay %d %s (%s)\n", ch + 1, on ? "ON" : "OFF", source);
-    io_set_relay(ch, on);
     relaysChangedAt = millis() | 1;
 }
 
@@ -71,14 +72,22 @@ static void saveRelaysWhenQuiet() {
 enum ChState { CH_OFF, CH_ON, CH_FAULT, CH_BYPASS };
 static const char *STATE_NAMES[] = { "OFF", "ON", "FAULT", "BYPASS" };
 
+static ChState lastState[NUM_CHANNELS];   // held while command and sense briefly disagree
+
 static ChState channelState(int ch) {
     bool cmd = io_relay(ch);
-    if (!sensing(ch)) return cmd ? CH_ON : CH_OFF;
-    bool live = io_sensed(ch);
-    bool settled = mismatchSince[ch] != 0 && millis() - mismatchSince[ch] >= MISMATCH_FAULT_MS;
-    if (cmd && !live && settled) return CH_FAULT;    // fuse blown, no supply or relay failed
-    if (!cmd && live && settled) return CH_BYPASS;   // fed from elsewhere
-    return live ? CH_ON : CH_OFF;
+    ChState s;
+    if (!sensing(ch)) {
+        s = cmd ? CH_ON : CH_OFF;
+    } else {
+        bool live = io_sensed(ch);
+        bool settled = mismatchSince[ch] != 0 && millis() - mismatchSince[ch] >= MISMATCH_FAULT_MS;
+        if (cmd == live)  s = live ? CH_ON : CH_OFF;
+        else if (settled) s = cmd ? CH_FAULT : CH_BYPASS;   // fuse blown / no supply / relay failed, or fed from elsewhere
+        else              s = lastState[ch];   // relay still moving, or a flicker on the sense wire: no change yet
+    }
+    lastState[ch] = s;
+    return s;
 }
 
 static tN2kOnOff channelStatus(int ch) {
@@ -214,9 +223,11 @@ protected:
             value[parsed] = msg.GetByte(Index);
         }
 
-        bool instanceOk = true;
+        // Field 1 (the bank instance) must be there and be ours: a command without it
+        // could be meant for any bank.
+        bool instanceOk = false;
         for (int i = 0; i < parsed; i++) {
-            if (field[i] == 1 && value[i] != bankInstance) instanceOk = false;
+            if (field[i] == 1) instanceOk = (value[i] == bankInstance);
         }
 
         tN2kMsg ack;
@@ -358,20 +369,44 @@ static void handleSerial() {
 
 static void setLed() {
     static int shown = -1;
-    int want = NMEA2000.busOk() ? 1 : 0;
+    int want = !io_ready() ? 2 : NMEA2000.busOk() ? 1 : 0;
     if (want == shown) return;
     shown = want;
-    if (want) rgbLedWrite(PIN_STATUS_LED, 0, 12, 0);   // dim green: on the bus
-    else      rgbLedWrite(PIN_STATUS_LED, 20, 0, 0);   // red: CAN down
+    if (want == 1)      rgbLedWrite(PIN_STATUS_LED, 0, 12, 0);    // dim green: on the bus
+    else if (want == 0) rgbLedWrite(PIN_STATUS_LED, 20, 0, 0);    // red: CAN down
+    else                rgbLedWrite(PIN_STATUS_LED, 20, 10, 0);   // amber: relay expander not working
+}
+
+// Once a second, check the relay expander still holds what was commanded.
+static void checkExpander() {
+    static uint32_t lastCheck = 0;
+    if (millis() - lastCheck < 1000) return;
+    lastCheck = millis();
+    IoCheck c = io_check();
+    if (c == IO_CHECK_STARTED) {
+        Serial.println("Relay expander answering now: restoring saved relays");
+        uint8_t saved = prefs.getUChar("relays", 0);
+        for (int i = 0; i < NUM_CHANNELS; i++) if (saved & (1 << i)) setChannel(i, true, "restored");
+        relaysChangedAt = 0;
+    }
+}
+
+// Restart if loop() stops running for 15 s. Crashes already restart; this catches hangs.
+// Relays are kept through the restart (the expander holds them).
+static void startWatchdog() {
+    esp_task_wdt_config_t wdt = { .timeout_ms = 15000, .idle_core_mask = 1 << 0, .trigger_panic = true };
+    esp_task_wdt_reconfigure(&wdt);
+    enableLoopWDT();
 }
 
 void setup() {
+    // The relay expander first, before anything slow, so the relays are settled at once
+    IoStart start = io_begin();
     Serial.begin(115200);
     delay(200);
 
     prefs.begin("n2k", false);
 
-    IoStart start = io_begin();
     if (start == IO_FAIL) Serial.println("TCA9554 relay expander not responding at 0x20");
     if (start == IO_POWER_UP) {
         // Off at power-up, then restore the last saved state.
@@ -380,6 +415,10 @@ void setup() {
             if (saved & (1 << i)) setChannel(i, true, "restored");
         }
         relaysChangedAt = 0;
+    } else if (start == IO_KEPT) {
+        // The relays held through the restart. Save them if the saved copy differs (it's
+        // wiped by a full reflash), so the next power cycle restores them.
+        if (prefs.getUChar("relays", 0xFF) != io_relay_bits()) prefs.putUChar("relays", io_relay_bits());
     }
 
     jumperId = io_read_unit_id();
@@ -412,6 +451,7 @@ void setup() {
     Serial.printf("NMEA 2000 switch unit %u, serial %s, relays %s\n", bankInstance, serial,
                   start == IO_KEPT ? "kept from before restart" : "restored from saved state");
     printStatus();
+    startWatchdog();
 }
 
 void loop() {
@@ -422,6 +462,7 @@ void loop() {
         Serial.printf("N2K address now %u\n", NMEA2000.GetN2kSource());
     }
 
+    checkExpander();
     io_poll();
     trackMismatch();
     updateStatus();

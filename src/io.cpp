@@ -8,6 +8,7 @@ static const uint8_t REG_OUTPUT = 0x01;
 static const uint8_t REG_CONFIG = 0x03;   // 1 = input, 0 = output
 
 static uint8_t relayBits = 0;
+static bool ready = false;   // expander set up and answering
 static bool sensed[NUM_CHANNELS];
 static bool lastRead[NUM_CHANNELS];
 static uint32_t lastChange[NUM_CHANNELS];
@@ -51,27 +52,58 @@ IoStart io_begin() {
     uint8_t config, output;
     if (readReg(REG_CONFIG, config) && config == 0x00 && readReg(REG_OUTPUT, output)) {
         relayBits = output;
+        ready = true;
         return IO_KEPT;
     }
 
     // Real power-up: output latch to 0 before switching the pins to outputs,
     // so no relay pulls in.
     relayBits = 0;
-    if (writeReg(REG_OUTPUT, relayBits) && writeReg(REG_CONFIG, 0x00)) return IO_POWER_UP;
+    if (writeReg(REG_OUTPUT, relayBits) && writeReg(REG_CONFIG, 0x00)) { ready = true; return IO_POWER_UP; }
     return IO_FAIL;
 }
 
 uint8_t io_relay_bits() { return relayBits; }
 
-void io_set_relay(int ch, bool on) {
-    if (ch < 0 || ch >= NUM_CHANNELS) return;
+bool io_set_relay(int ch, bool on) {
+    if (ch < 0 || ch >= NUM_CHANNELS) return false;
     uint8_t bits = on ? (relayBits | (1 << ch)) : (relayBits & ~(1 << ch));
-    if (bits == relayBits) return;
-    if (writeReg(REG_OUTPUT, bits)) {
-        relayBits = bits;
-    } else {
-        Serial.printf("Relay %d: I2C write failed\n", ch + 1);
+    if (bits == relayBits) return true;
+    if (!ready) {
+        Serial.printf("Relay %d: expander not working, not switched\n", ch + 1);
+        return false;
     }
+    if (writeReg(REG_OUTPUT, bits) || writeReg(REG_OUTPUT, bits)) {   // one retry
+        relayBits = bits;
+        return true;
+    }
+    Serial.printf("Relay %d: I2C write failed twice, not switched\n", ch + 1);
+    return false;
+}
+
+bool io_ready() { return ready; }
+
+IoCheck io_check() {
+    if (!ready) {
+        // Didn't answer at start-up: try again. Outputs off before the pins become outputs.
+        if (writeReg(REG_OUTPUT, 0) && writeReg(REG_CONFIG, 0x00)) {
+            relayBits = 0;
+            ready = true;
+            return IO_CHECK_STARTED;
+        }
+        return IO_CHECK_FAIL;
+    }
+    uint8_t config, output;
+    if (!readReg(REG_CONFIG, config) || !readReg(REG_OUTPUT, output)) {
+        Serial.println("Relay expander not answering");
+        return IO_CHECK_FAIL;
+    }
+    if (config == 0x00 && output == relayBits) return IO_CHECK_OK;
+    // Lost power or was disturbed: set the commanded relays again, latch first.
+    Serial.printf("Relay expander had config %02X output %02X, expected 00 %02X: setting again\n",
+                  config, output, relayBits);
+    if (writeReg(REG_OUTPUT, relayBits) && writeReg(REG_CONFIG, 0x00)) return IO_CHECK_FIXED;
+    return IO_CHECK_FAIL;
 }
 
 bool io_relay(int ch) { return relayBits & (1 << ch); }

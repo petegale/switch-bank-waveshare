@@ -17,6 +17,7 @@ bool tNMEA2000_twai::CANOpen() {
     }
     if (twai_start() != ESP_OK) {
         Serial.println("CAN: start failed");
+        twai_driver_uninstall();   // so the next try can install it again
         return false;
     }
     state_ = RUNNING;
@@ -25,7 +26,21 @@ bool tNMEA2000_twai::CANOpen() {
 
 bool tNMEA2000_twai::CANSendFrame(unsigned long id, unsigned char len, const unsigned char *buf, bool /*wait_sent*/) {
     // One hardware TX queue, so frame order is kept without waiting.
-    if (state_ != RUNNING) return false;
+    if (state_ != RUNNING) return true;   // dropped: see below
+
+    // Nobody acknowledging (cable unplugged, or alone on the bus): the controller goes
+    // error-passive and would retry its queue for ever, and the library would buffer
+    // more behind it. All of that would go out, minutes old, when the cable is plugged
+    // back in. So while error-passive keep at most one frame queued, as a probe that
+    // brings the bus back when it's acknowledged, and drop the rest. Returning true
+    // stops the library buffering them. Status repeats every 2 s, so nothing is lost
+    // that matters.
+    twai_status_info_t s;
+    if (twai_get_status_info(&s) == ESP_OK && s.tx_error_counter >= 128) {
+        if (s.msgs_to_tx > 1) twai_clear_transmit_queue();
+        if (s.msgs_to_tx > 0) return true;
+    }
+
     twai_message_t m = {};
     m.extd = 1;
     m.identifier = id;

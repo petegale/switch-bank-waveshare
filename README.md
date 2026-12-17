@@ -23,7 +23,7 @@ No software to install: use Chrome or Edge on a computer.
 
 If Connect doesn't find the board, hold BOOT, press and release RESET, let go of BOOT and try again.
 
-Flashing resets the settings saved on the board: the unit ID override, sensing per channel and the saved relay states. The relays come up off. Set the ID and sensing again afterwards if you'd changed them.
+Flashing resets the settings saved on the board: the unit ID override and sensing per channel. Set them again afterwards if you'd changed them. The relays stay as they were, and the unit saves them again straight after flashing, so the next power cycle restores them.
 
 To build it yourself, open this folder in VS Code with the pioarduino extension, then Build and Upload.
 
@@ -74,7 +74,7 @@ Fault and Bypass only show once the mismatch has lasted 500 ms.
 A spare channel with nothing wired to its input would sit in Fault, so turn its sensing off. It then reports its commanded state.
 
 ### Sensing on or off per channel
-Sensing is set for each channel and saved on the board, so it survives restarts and reflashing. Change it from:
+Sensing is set for each channel and saved on the board, so it survives restarts. Flashing the full firmware file resets it (see Download and flash). Change it from:
 - the touchscreen's setup page (gear, then Set up circuits): the Sensed column for each channel
 - the serial console: `sense 3 off`, `sense all on`, or `sense` to show it
 
