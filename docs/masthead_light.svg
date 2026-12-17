@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1780 880" role="img" aria-label="Masthead tricolour and anchor light on three Waveshare relays with a one-fuse anchor bypass. Tricolour relay: COM red core, NO fuse A1, NC negative. Anchor relay: COM black core, NO fuse A2, NC to the Link relay COM. Link relay: NO negative, NC to a bypass fuse holder. Tricolour: Tricolour and Link relays on. Anchor: Anchor relay on. Board dead with the bypass fuse fitted: the black core is fed through the Link and Anchor relays' NC contacts and the red core is at negative, so the anchor light shows.">
+<style>
+text{font:13px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#111111}
+.b{font-weight:700}.m{fill:#5b5650}.sm{font-size:12px}.xs{font-size:10.5px;fill:#5b5650}.byt{fill:#1d6fb8}
+</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="290" y="30" class="b" text-anchor="middle" style="font-size:16px">Tricolour</text>
+<text x="290" y="50" class="m" text-anchor="middle" >Tricolour and Link relays on</text>
+<path d="M274 110 H200 V235" fill="none" stroke="#c8371e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M306 110 H380 V235" fill="none" stroke="#111111" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="290" cy="110" r="17" fill="#ffd84d" stroke="#111111" stroke-width="2"/>
+<path d="M278 98 L302 122 M302 98 L278 122" stroke="#111111" stroke-width="2"/>
+<text x="290" y="80" class="sm" text-anchor="middle" >masthead light (NASA Supernova Combi)</text>
+<text x="290" y="152" class="b" text-anchor="middle" >TRICOLOUR</text>
+<text x="194" y="180" class="sm" text-anchor="end" >red core</text>
+<text x="194" y="195" class="b" text-anchor="end" style="fill:#c8371e">+</text>
+<text x="386" y="180" class="sm" text-anchor="start" >black core</text>
+<text x="386" y="195" class="b" text-anchor="start" style="fill:#111111">−</text>
+<rect x="70" y="215" width="440" height="225" rx="8" fill="none" stroke="#111111" stroke-width="2.2"/>
+<text x="290" y="234" class="m sm" text-anchor="middle" >Waveshare board</text>
+<text x="80" y="266" class="b sm" text-anchor="start" >Tricolour relay</text>
+<text x="80" y="282" class="xs" text-anchor="start" >on</text>
+<circle cx="200" cy="240" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="188" y="248" class="xs" text-anchor="end" >COM</text>
+<circle cx="168" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="168" y="300" class="xs" text-anchor="end" dx="-7">NC</text>
+<circle cx="232" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="232" y="300" class="xs" text-anchor="start" dx="7">NO</text>
+<path d="M200 245 L228 308" stroke="#c8371e" stroke-width="3.4" stroke-linecap="round"/>
+<text x="500" y="266" class="b sm" text-anchor="end" >Anchor relay</text>
+<text x="500" y="282" class="xs" text-anchor="end" >off</text>
+<circle cx="380" cy="240" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="392" y="248" class="xs" text-anchor="start" >COM</text>
+<circle cx="348" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="348" y="300" class="xs" text-anchor="end" dx="-7">NC</text>
+<circle cx="412" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="412" y="300" class="xs" text-anchor="start" dx="7">NO</text>
+<path d="M380 245 L352 308" stroke="#111111" stroke-width="3.4" stroke-linecap="round"/>
+<text x="500" y="371" class="b sm" text-anchor="end" >Link relay</text>
+<text x="500" y="387" class="xs" text-anchor="end" >on</text>
+<circle cx="348" cy="345" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="360" y="353" class="xs" text-anchor="start" >COM</text>
+<circle cx="316" cy="417" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="316" y="405" class="xs" text-anchor="end" dx="-7">NC</text>
+<circle cx="380" cy="417" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="380" y="405" class="xs" text-anchor="start" dx="7">NO</text>
+<path d="M348 350 L376 413" stroke="#111111" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M168 316 V480" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M168 480 V494 M158 494 H178 M162 499 H174 M166 504 H170" stroke="#bdb7ae" stroke-width="1.8" fill="none"/>
+<path d="M232 316 V540" fill="none" stroke="#c8371e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M348 316 V345" fill="none" stroke="#111111" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M412 316 V540" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 421 V480" fill="none" stroke="#111111" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 480 V494 M370 494 H390 M374 499 H386 M378 504 H382" stroke="#111111" stroke-width="1.8" fill="none"/>
+<path d="M316 421 V540" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="150" y="500" class="xs" text-anchor="end" >negative busbar</text>
+<rect x="130" y="540" width="370" height="120" rx="8" fill="none" stroke="#111111" stroke-width="2.2"/>
+<path d="M160 635 H470" stroke="#d9a400" stroke-width="5"/>
+<text x="315" y="652" class="xs" text-anchor="middle" >+12V bus</text>
+<text x="315" y="680" class="m sm" text-anchor="middle" >fuse box</text>
+<circle cx="232" cy="540" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<path d="M232 545 V575 M232 611 V635" fill="none" stroke="#c8371e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="225" y="575" width="14" height="36" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="246" y="598" class="sm" text-anchor="start" >A1</text>
+<circle cx="412" cy="540" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<path d="M412 545 V575 M412 611 V635" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="405" y="575" width="14" height="36" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="426" y="598" class="sm" text-anchor="start" >A2</text>
+<circle cx="316" cy="540" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<path d="M316 545 V575 M316 611 V635" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="309" y="575" width="14" height="36" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="3 2"/>
+<text x="330" y="598" class="sm byt" text-anchor="start" >bypass</text>
+<text x="330" y="612" class="xs" text-anchor="start" >empty</text>
+<path d="M590 20 V700" stroke="#d9d4cc" stroke-width="2"/>
+<text x="890" y="30" class="b" text-anchor="middle" style="font-size:16px">Anchor light</text>
+<text x="890" y="50" class="m" text-anchor="middle" >Anchor relay on</text>
+<path d="M874 110 H800 V235" fill="none" stroke="#111111" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M906 110 H980 V235" fill="none" stroke="#c8371e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="890" cy="110" r="17" fill="#ffd84d" stroke="#111111" stroke-width="2"/>
+<path d="M878 98 L902 122 M902 98 L878 122" stroke="#111111" stroke-width="2"/>
+<text x="890" y="80" class="sm" text-anchor="middle" >masthead light (NASA Supernova Combi)</text>
+<text x="890" y="152" class="b" text-anchor="middle" >ANCHOR</text>
+<text x="794" y="180" class="sm" text-anchor="end" >red core</text>
+<text x="794" y="195" class="b" text-anchor="end" style="fill:#111111">−</text>
+<text x="986" y="180" class="sm" text-anchor="start" >black core</text>
+<text x="986" y="195" class="b" text-anchor="start" style="fill:#c8371e">+</text>
+<rect x="670" y="215" width="440" height="225" rx="8" fill="none" stroke="#111111" stroke-width="2.2"/>
+<text x="890" y="234" class="m sm" text-anchor="middle" >Waveshare board</text>
+<text x="680" y="266" class="b sm" text-anchor="start" >Tricolour relay</text>
+<text x="680" y="282" class="xs" text-anchor="start" >off</text>
+<circle cx="800" cy="240" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="788" y="248" class="xs" text-anchor="end" >COM</text>
+<circle cx="768" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="768" y="300" class="xs" text-anchor="end" dx="-7">NC</text>
+<circle cx="832" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="832" y="300" class="xs" text-anchor="start" dx="7">NO</text>
+<path d="M800 245 L772 308" stroke="#111111" stroke-width="3.4" stroke-linecap="round"/>
+<text x="1100" y="266" class="b sm" text-anchor="end" >Anchor relay</text>
+<text x="1100" y="282" class="xs" text-anchor="end" >on</text>
+<circle cx="980" cy="240" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="992" y="248" class="xs" text-anchor="start" >COM</text>
+<circle cx="948" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="948" y="300" class="xs" text-anchor="end" dx="-7">NC</text>
+<circle cx="1012" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1012" y="300" class="xs" text-anchor="start" dx="7">NO</text>
+<path d="M980 245 L1008 308" stroke="#c8371e" stroke-width="3.4" stroke-linecap="round"/>
+<text x="1100" y="371" class="b sm" text-anchor="end" >Link relay</text>
+<text x="1100" y="387" class="xs" text-anchor="end" >off</text>
+<circle cx="948" cy="345" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="960" y="353" class="xs" text-anchor="start" >COM</text>
+<circle cx="916" cy="417" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="916" y="405" class="xs" text-anchor="end" dx="-7">NC</text>
+<circle cx="980" cy="417" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="980" y="405" class="xs" text-anchor="start" dx="7">NO</text>
+<path d="M948 350 L920 413" stroke="#bdb7ae" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M768 316 V480" fill="none" stroke="#111111" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M768 480 V494 M758 494 H778 M762 499 H774 M766 504 H770" stroke="#111111" stroke-width="1.8" fill="none"/>
+<path d="M832 316 V540" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M948 316 V345" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1012 316 V540" fill="none" stroke="#c8371e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M980 421 V480" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M980 480 V494 M970 494 H990 M974 499 H986 M978 504 H982" stroke="#bdb7ae" stroke-width="1.8" fill="none"/>
+<path d="M916 421 V540" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="750" y="500" class="xs" text-anchor="end" >negative busbar</text>
+<rect x="730" y="540" width="370" height="120" rx="8" fill="none" stroke="#111111" stroke-width="2.2"/>
+<path d="M760 635 H1070" stroke="#d9a400" stroke-width="5"/>
+<text x="915" y="652" class="xs" text-anchor="middle" >+12V bus</text>
+<text x="915" y="680" class="m sm" text-anchor="middle" >fuse box</text>
+<circle cx="832" cy="540" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<path d="M832 545 V575 M832 611 V635" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="825" y="575" width="14" height="36" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="846" y="598" class="sm" text-anchor="start" >A1</text>
+<circle cx="1012" cy="540" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<path d="M1012 545 V575 M1012 611 V635" fill="none" stroke="#c8371e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1005" y="575" width="14" height="36" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1026" y="598" class="sm" text-anchor="start" >A2</text>
+<circle cx="916" cy="540" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<path d="M916 545 V575 M916 611 V635" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="909" y="575" width="14" height="36" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="3 2"/>
+<text x="930" y="598" class="sm byt" text-anchor="start" >bypass</text>
+<text x="930" y="612" class="xs" text-anchor="start" >empty</text>
+<path d="M1190 20 V700" stroke="#d9d4cc" stroke-width="2"/>
+<text x="1490" y="30" class="b" text-anchor="middle" style="font-size:16px">Board dead: bypass fuse fitted</text>
+<text x="1490" y="50" class="m" text-anchor="middle" >all relays off; one fuse gives the anchor light</text>
+<path d="M1474 110 H1400 V235" fill="none" stroke="#111111" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1506 110 H1580 V235" fill="none" stroke="#c8371e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1490" cy="110" r="17" fill="#ffd84d" stroke="#111111" stroke-width="2"/>
+<path d="M1478 98 L1502 122 M1502 98 L1478 122" stroke="#111111" stroke-width="2"/>
+<text x="1490" y="80" class="sm" text-anchor="middle" >masthead light (NASA Supernova Combi)</text>
+<text x="1490" y="152" class="b" text-anchor="middle" >ANCHOR</text>
+<text x="1394" y="180" class="sm" text-anchor="end" >red core</text>
+<text x="1394" y="195" class="b" text-anchor="end" style="fill:#111111">−</text>
+<text x="1586" y="180" class="sm" text-anchor="start" >black core</text>
+<text x="1586" y="195" class="b" text-anchor="start" style="fill:#c8371e">+</text>
+<rect x="1270" y="215" width="440" height="225" rx="8" fill="none" stroke="#111111" stroke-width="2.2"/>
+<text x="1490" y="234" class="m sm" text-anchor="middle" >Waveshare board</text>
+<text x="1280" y="266" class="b sm" text-anchor="start" >Tricolour relay</text>
+<text x="1280" y="282" class="xs" text-anchor="start" >off</text>
+<circle cx="1400" cy="240" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1388" y="248" class="xs" text-anchor="end" >COM</text>
+<circle cx="1368" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1368" y="300" class="xs" text-anchor="end" dx="-7">NC</text>
+<circle cx="1432" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1432" y="300" class="xs" text-anchor="start" dx="7">NO</text>
+<path d="M1400 245 L1372 308" stroke="#111111" stroke-width="3.4" stroke-linecap="round"/>
+<text x="1700" y="266" class="b sm" text-anchor="end" >Anchor relay</text>
+<text x="1700" y="282" class="xs" text-anchor="end" >off</text>
+<circle cx="1580" cy="240" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1592" y="248" class="xs" text-anchor="start" >COM</text>
+<circle cx="1548" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1548" y="300" class="xs" text-anchor="end" dx="-7">NC</text>
+<circle cx="1612" cy="312" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1612" y="300" class="xs" text-anchor="start" dx="7">NO</text>
+<path d="M1580 245 L1552 308" stroke="#c8371e" stroke-width="3.4" stroke-linecap="round"/>
+<text x="1700" y="371" class="b sm" text-anchor="end" >Link relay</text>
+<text x="1700" y="387" class="xs" text-anchor="end" >off</text>
+<circle cx="1548" cy="345" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1560" y="353" class="xs" text-anchor="start" >COM</text>
+<circle cx="1516" cy="417" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1516" y="405" class="xs" text-anchor="end" dx="-7">NC</text>
+<circle cx="1580" cy="417" r="4" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1580" y="405" class="xs" text-anchor="start" dx="7">NO</text>
+<path d="M1548 350 L1520 413" stroke="#c8371e" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M1368 316 V480" fill="none" stroke="#111111" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1368 480 V494 M1358 494 H1378 M1362 499 H1374 M1366 504 H1370" stroke="#111111" stroke-width="1.8" fill="none"/>
+<path d="M1432 316 V540" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1548 316 V345" fill="none" stroke="#c8371e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1612 316 V540" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1580 421 V480" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1580 480 V494 M1570 494 H1590 M1574 499 H1586 M1578 504 H1582" stroke="#bdb7ae" stroke-width="1.8" fill="none"/>
+<path d="M1516 421 V540" fill="none" stroke="#c8371e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1350" y="500" class="xs" text-anchor="end" >negative busbar</text>
+<rect x="1330" y="540" width="370" height="120" rx="8" fill="none" stroke="#111111" stroke-width="2.2"/>
+<path d="M1360 635 H1670" stroke="#d9a400" stroke-width="5"/>
+<text x="1515" y="652" class="xs" text-anchor="middle" >+12V bus</text>
+<text x="1515" y="680" class="m sm" text-anchor="middle" >fuse box</text>
+<circle cx="1432" cy="540" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<path d="M1432 545 V575 M1432 611 V635" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1425" y="575" width="14" height="36" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1446" y="598" class="sm" text-anchor="start" >A1</text>
+<circle cx="1612" cy="540" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<path d="M1612 545 V575 M1612 611 V635" fill="none" stroke="#bdb7ae" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1605" y="575" width="14" height="36" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<text x="1626" y="598" class="sm" text-anchor="start" >A2</text>
+<circle cx="1516" cy="540" r="5" fill="#ffffff" stroke="#111111" stroke-width="1.6"/>
+<path d="M1516 545 V575 M1516 611 V635" fill="none" stroke="#c8371e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1509" y="575" width="14" height="36" fill="#ffffff" stroke="#1d6fb8" stroke-width="2"/>
+<text x="1530" y="598" class="sm byt" text-anchor="start" >bypass</text>
+<text x="1530" y="612" class="sm byt" text-anchor="start" >fitted</text>
+<g transform="translate(40 730)">
+<path d="M0 6 H34" stroke="#c8371e" stroke-width="3.4"/><text x="44" y="10">+12V, live</text>
+<path d="M150 6 H184" stroke="#111111" stroke-width="3.4"/><text x="194" y="10">to negative</text>
+<path d="M310 6 H344" stroke="#bdb7ae" stroke-width="1.8"/><text x="354" y="10">not in use</text>
+<rect x="460" y="-2" width="12" height="18" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="3 2"/><text x="480" y="10" class="byt">bypass holder: any spare bottom-row holder, labelled "masthead ANCHOR bypass", normally empty</text>
+<text x="0" y="48">Off (all relays off, bypass empty): red core at negative, black core not connected, light off. No combination of relays and bypass fuse can short +12V to negative.</text>
+<text x="0" y="68">The firmware switches the Tricolour and Link relays together, so the screen shows one light with Off, Tricolour and Anchor. Sense: one input on the red core, one on the black core.</text>
+<text x="0" y="96" class="m">If the Link relay fails, the tricolour won't light (black core left unconnected); anchor and the bypass still work. Under way, the deck-level nav lights replace the tricolour.</text>
+</g>
+</svg>
