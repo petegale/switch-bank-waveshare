@@ -94,6 +94,15 @@ static const uint32_t STATUS_INTERVAL_MS = 2000;
 //   5    report only: bit 0 = sense-off jumper fitted
 // A unit sends a report to everyone at start-up, when its settings change and
 // when asked. The same layout is in the touchscreen's src/unit_msg.h.
+//
+// Fault report (type 0x82), sent by a unit when any channel's fault reason changes
+// and every 2 s while any channel has one:
+//   3    switch unit ID
+//   4-7  reason per channel, 4 bits each: byte 4 low nibble = channel 1, high = 2, ...
+// Reasons: 0 none, 1 blew while on (was live, went dead), 2 no output (never went
+// live), 3 no supply (several went dead at once), 4 bypass (off but live),
+// 5 relay board not answering.
 static const uint32_t PGN_SETTINGS = 61184;
 static const uint16_t SETTINGS_PREFIX = 0x9FFE;
-enum { SET_SENSING = 1, GET_SETTINGS = 2, SETTINGS_REPORT = 0x81 };
+enum { SET_SENSING = 1, GET_SETTINGS = 2, SETTINGS_REPORT = 0x81, FAULT_REPORT = 0x82 };
+enum { FR_NONE = 0, FR_BLEW = 1, FR_NO_OUTPUT = 2, FR_NO_SUPPLY = 3, FR_BYPASS = 4, FR_RELAY_BOARD = 5 };

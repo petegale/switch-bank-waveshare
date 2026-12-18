@@ -46,6 +46,7 @@ static const unsigned long TransmitMessages[] = { 127501L, PGN_SETTINGS, 0 };
 static const unsigned long ReceiveMessages[]  = { 127502L, PGN_SETTINGS, 0 };
 
 static uint32_t mismatchSince[NUM_CHANNELS];   // 0 = command and sense agree
+static bool liveSinceOn[NUM_CHANNELS];   // output has been live since the relay was last switched on
 static tN2kBinaryStatus lastSent = 0;
 static uint32_t lastSentAt = 0;
 static bool sendNow = true;
@@ -58,6 +59,7 @@ static void setChannel(int ch, bool on, const char *source) {
     if (ch < 0 || ch >= NUM_CHANNELS) return;
     if (io_relay(ch) == on) return;
     if (!io_set_relay(ch, on)) return;   // reason already printed; status still shows the old state
+    if (on) liveSinceOn[ch] = false;
     Serial.printf("Relay %d %s (%s)\n", ch + 1, on ? "ON" : "OFF", source);
     relaysChangedAt = millis() | 1;
 }
@@ -73,11 +75,14 @@ enum ChState { CH_OFF, CH_ON, CH_FAULT, CH_BYPASS };
 static const char *STATE_NAMES[] = { "OFF", "ON", "FAULT", "BYPASS" };
 
 static ChState lastState[NUM_CHANNELS];   // held while command and sense briefly disagree
+static uint8_t faultReason[NUM_CHANNELS];   // FR_*, for the touchscreen's detail card
 
 static ChState channelState(int ch) {
     bool cmd = io_relay(ch);
     ChState s;
-    if (!sensing(ch)) {
+    if (!io_ready()) {
+        s = CH_FAULT;   // relay board not answering: the relays' state isn't known
+    } else if (!sensing(ch)) {
         s = cmd ? CH_ON : CH_OFF;
     } else {
         bool live = io_sensed(ch);
@@ -100,21 +105,53 @@ static tN2kOnOff channelStatus(int ch) {
 }
 
 static uint8_t loggedMismatch = 0;
+static bool prevSensed[NUM_CHANNELS];
+static uint32_t dropAt[NUM_CHANNELS];    // when the output last went dead while switched on
+
+static const char *REASON_NAMES[] = { "", "blew while on", "no output", "no supply", "bypass", "relay board" };
+
+// Why a channel just became Fault or Bypass
+static uint8_t workOutReason(int i, uint32_t now) {
+    if (!io_relay(i)) return FR_BYPASS;
+    if (!liveSinceOn[i]) return FR_NO_OUTPUT;   // fuse missing or blown, relay not closing, sense wire off
+    // Went dead while on. If another switched-on channel went dead at the same moment,
+    // the supply to the fuse block was lost; mark both.
+    bool together = false;
+    for (int j = 0; j < NUM_CHANNELS; j++) {
+        if (j == i || !io_relay(j) || !dropAt[j]) continue;
+        uint32_t d = dropAt[i] > dropAt[j] ? dropAt[i] - dropAt[j] : dropAt[j] - dropAt[i];
+        if (d <= 300) {
+            together = true;
+            if (faultReason[j] == FR_BLEW) faultReason[j] = FR_NO_SUPPLY;
+        }
+    }
+    return together ? FR_NO_SUPPLY : FR_BLEW;
+}
 
 static void trackMismatch() {
     uint32_t now = millis();
     for (int i = 0; i < NUM_CHANNELS; i++) {
+        bool sensedNow = io_sensed(i);
+        if (io_relay(i) && sensedNow) liveSinceOn[i] = true;
+        if (io_relay(i) && prevSensed[i] && !sensedNow) dropAt[i] = now | 1;
+        if (!io_relay(i)) dropAt[i] = 0;
+        prevSensed[i] = sensedNow;
+        if (!io_ready()) { faultReason[i] = FR_RELAY_BOARD; continue; }
+        if (faultReason[i] == FR_RELAY_BOARD) faultReason[i] = FR_NONE;
+
         bool agree = !sensing(i) || io_sensed(i) == io_relay(i);
         if (agree) {
             if (mismatchSince[i] && now - mismatchSince[i] >= MISMATCH_FAULT_MS) {
                 Serial.printf("Channel %d: back to normal\n", i + 1);
             }
             mismatchSince[i] = 0;
+            faultReason[i] = FR_NONE;
         } else if (mismatchSince[i] == 0) {
             mismatchSince[i] = now | 1;
         } else if (now - mismatchSince[i] >= MISMATCH_FAULT_MS && !(loggedMismatch & (1 << i))) {
             loggedMismatch |= 1 << i;
-            if (io_relay(i)) Serial.printf("Channel %d: FAULT, relay on but output not live\n", i + 1);
+            faultReason[i] = workOutReason(i, now);
+            if (io_relay(i)) Serial.printf("Channel %d: FAULT (%s), relay on but output not live\n", i + 1, REASON_NAMES[faultReason[i]]);
             else             Serial.printf("Channel %d: BYPASS, relay off but output live\n", i + 1);
         }
         if (mismatchSince[i] == 0) loggedMismatch &= ~(1 << i);
@@ -164,6 +201,27 @@ static void sendSettings() {
     msg.AddByte(0xFF);
     NMEA2000.SendMsg(msg);
     sendSettingsNow = false;
+}
+
+static void sendFaults() {
+    static uint8_t lastSentReasons[NUM_CHANNELS];
+    static uint32_t lastFaultSentAt = 0;
+    bool changed = memcmp(lastSentReasons, faultReason, sizeof(faultReason)) != 0;
+    bool any = false;
+    for (int i = 0; i < NUM_CHANNELS; i++) any |= faultReason[i] != FR_NONE;
+    if (!changed && !(any && millis() - lastFaultSentAt >= STATUS_INTERVAL_MS)) return;
+    if (!NMEA2000.busOk()) return;
+    tN2kMsg msg;
+    msg.SetPGN(PGN_SETTINGS);
+    msg.Priority = 6;
+    msg.Destination = 0xFF;
+    msg.Add2ByteUInt(SETTINGS_PREFIX);
+    msg.AddByte(FAULT_REPORT);
+    msg.AddByte(bankInstance);
+    for (int i = 0; i < NUM_CHANNELS; i += 2) msg.AddByte((faultReason[i] & 0x0F) | (faultReason[i + 1] << 4));
+    NMEA2000.SendMsg(msg);
+    memcpy(lastSentReasons, faultReason, sizeof(faultReason));
+    lastFaultSentAt = millis();
 }
 
 static void setSenseMask(uint8_t mask, const char *why) {
@@ -309,6 +367,7 @@ static void printStatus() {
                       io_relay(i) ? "on" : "off", io_sensed(i) ? "on" : "off", PIN_DI[i],
                       io_raw(i) ? "HIGH" : "LOW", sensing(i) ? "" : " [not sensed]",
                       STATE_NAMES[channelState(i)]);
+        if (faultReason[i]) Serial.printf("     reason: %s\n", REASON_NAMES[faultReason[i]]);
     }
 }
 
@@ -466,6 +525,7 @@ void loop() {
     io_poll();
     trackMismatch();
     updateStatus();
+    sendFaults();
     if (sendSettingsNow && NMEA2000.busOk()) sendSettings();
     handleSerial();
     setLed();
