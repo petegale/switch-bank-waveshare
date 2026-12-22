@@ -461,6 +461,7 @@ static void startWatchdog() {
 void setup() {
     // The relay expander first, before anything slow, so the relays are settled at once
     IoStart start = io_begin();
+    setCpuFrequencyMhz(80);   // plenty for this job, and saves power (240 is the default)
     Serial.begin(115200);
     delay(200);
 
@@ -530,4 +531,6 @@ void loop() {
     handleSerial();
     setLed();
     saveRelaysWhenQuiet();
+    // Let the processor rest. At most about 4 CAN frames can arrive meanwhile; the queue holds 64.
+    delay(2);
 }
