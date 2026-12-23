@@ -70,6 +70,8 @@ Each channel reports what its digital input reads on the relay output, not what 
 | On | No | Fault: fuse blown, no supply or relay failed | Error |
 | Off | Yes | Bypass: the load is fed from elsewhere | On |
 
+If the relay board itself doesn't answer, every channel is sent as unavailable, and the touchscreen shows them as faults.
+
 Fault and Bypass only show once the mismatch has lasted 500 ms.
 A spare channel with nothing wired to its input would sit in Fault, so turn its sensing off. It then reports its commanded state.
 

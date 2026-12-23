@@ -45,6 +45,10 @@ static uint32_t relaysChangedAt = 0;   // 0 = saved
 static const unsigned long TransmitMessages[] = { 127501L, PGN_SETTINGS, 0 };
 static const unsigned long ReceiveMessages[]  = { 127502L, PGN_SETTINGS, 0 };
 
+// A time to measure from later, where 0 means "not set". Never in the future: a stamp even
+// 1 ms ahead makes "how long ago" come out as 49 days.
+static uint32_t stamp(uint32_t t) { return t ? t : 0xFFFFFFFF; }
+
 static uint32_t mismatchSince[NUM_CHANNELS];   // 0 = command and sense agree
 static bool liveSinceOn[NUM_CHANNELS];   // output has been live since the relay was last switched on
 static tN2kBinaryStatus lastSent = 0;
@@ -61,7 +65,7 @@ static void setChannel(int ch, bool on, const char *source) {
     if (!io_set_relay(ch, on)) return;   // reason already printed; status still shows the old state
     if (on) liveSinceOn[ch] = false;
     Serial.printf("Relay %d %s (%s)\n", ch + 1, on ? "ON" : "OFF", source);
-    relaysChangedAt = millis() | 1;
+    relaysChangedAt = stamp(millis());
 }
 
 static void saveRelaysWhenQuiet() {
@@ -133,7 +137,7 @@ static void trackMismatch() {
     for (int i = 0; i < NUM_CHANNELS; i++) {
         bool sensedNow = io_sensed(i);
         if (io_relay(i) && sensedNow) liveSinceOn[i] = true;
-        if (io_relay(i) && prevSensed[i] && !sensedNow) dropAt[i] = now | 1;
+        if (io_relay(i) && prevSensed[i] && !sensedNow) dropAt[i] = stamp(now);
         if (!io_relay(i)) dropAt[i] = 0;
         prevSensed[i] = sensedNow;
         if (!io_ready()) { faultReason[i] = FR_RELAY_BOARD; continue; }
@@ -147,7 +151,7 @@ static void trackMismatch() {
             mismatchSince[i] = 0;
             faultReason[i] = FR_NONE;
         } else if (mismatchSince[i] == 0) {
-            mismatchSince[i] = now | 1;
+            mismatchSince[i] = stamp(now);
         } else if (now - mismatchSince[i] >= MISMATCH_FAULT_MS && !(loggedMismatch & (1 << i))) {
             loggedMismatch |= 1 << i;
             faultReason[i] = workOutReason(i, now);
@@ -161,6 +165,9 @@ static void trackMismatch() {
 static tN2kBinaryStatus bankStatus() {
     tN2kBinaryStatus s;
     N2kResetBinaryStatus(s);   // channels 9..28: unavailable
+    // Relay board not answering: the relays' state isn't known, so all stay unavailable
+    // (the touchscreen would run its rules on a made-up state). The fault report says why.
+    if (!io_ready()) return s;
     for (int i = 0; i < NUM_CHANNELS; i++) {
         N2kSetStatusBinaryOnStatus(s, channelStatus(i), i + 1);
     }
