@@ -8,7 +8,9 @@ static const uint8_t REG_OUTPUT = 0x01;
 static const uint8_t REG_CONFIG = 0x03;   // 1 = input, 0 = output
 
 static uint8_t relayBits = 0;
-static bool ready = false;   // expander set up and answering
+static bool ready = false;       // expander set up
+static uint8_t misses = 0;       // checks in a row it hasn't answered
+static const uint8_t MISSES_LOST = 3;
 static bool sensed[NUM_CHANNELS];
 static bool lastRead[NUM_CHANNELS];
 static uint32_t lastChange[NUM_CHANNELS];
@@ -34,6 +36,35 @@ static bool readReg(uint8_t reg, uint8_t &val) {
     return true;
 }
 
+static bool readRetry(uint8_t reg, uint8_t &val) {
+    for (int k = 0; k < 5; k++) {
+        if (k) delay(5);
+        if (readReg(reg, val)) return true;
+    }
+    return false;
+}
+
+// The TCA9554 powers up with every pin an input (config 0xFF). If its pins
+// are already outputs, only the ESP32 restarted: the expander kept power and
+// is still holding the relays, so adopt its state and leave the outputs alone.
+// If it can't be read, touch nothing: it may be holding relays on.
+static IoStart start_expander() {
+    uint8_t config, output;
+    if (!readRetry(REG_CONFIG, config)) return IO_FAIL;
+    if (config == 0x00) {
+        if (!readRetry(REG_OUTPUT, output)) return IO_FAIL;
+        relayBits = output;
+        ready = true;
+        return IO_KEPT;
+    }
+    // Real power-up: output latch to 0 before switching the pins to outputs,
+    // so no relay pulls in.
+    relayBits = 0;
+    if (!writeReg(REG_OUTPUT, relayBits) || !writeReg(REG_CONFIG, 0x00)) return IO_FAIL;
+    ready = true;
+    return IO_POWER_UP;
+}
+
 IoStart io_begin() {
     for (int i = 0; i < NUM_CHANNELS; i++) {
         pinMode(PIN_DI[i], INPUT_PULLUP);
@@ -46,21 +77,7 @@ IoStart io_begin() {
         lastChange[i] = now;
     }
 
-    // The TCA9554 powers up with every pin an input (config 0xFF). If its pins
-    // are already outputs, only the ESP32 restarted: the expander kept power and
-    // is still holding the relays, so adopt its state and leave the outputs alone.
-    uint8_t config, output;
-    if (readReg(REG_CONFIG, config) && config == 0x00 && readReg(REG_OUTPUT, output)) {
-        relayBits = output;
-        ready = true;
-        return IO_KEPT;
-    }
-
-    // Real power-up: output latch to 0 before switching the pins to outputs,
-    // so no relay pulls in.
-    relayBits = 0;
-    if (writeReg(REG_OUTPUT, relayBits) && writeReg(REG_CONFIG, 0x00)) { ready = true; return IO_POWER_UP; }
-    return IO_FAIL;
+    return start_expander();
 }
 
 uint8_t io_relay_bits() { return relayBits; }
@@ -81,17 +98,13 @@ bool io_set_relay(int ch, bool on) {
     return false;
 }
 
-bool io_ready() { return ready; }
+bool io_ready() { return ready && misses < MISSES_LOST; }
 
-IoCheck io_check() {
+static IoCheck check() {
     if (!ready) {
-        // Didn't answer at start-up: try again. Outputs off before the pins become outputs.
-        if (writeReg(REG_OUTPUT, 0) && writeReg(REG_CONFIG, 0x00)) {
-            relayBits = 0;
-            ready = true;
-            return IO_CHECK_STARTED;
-        }
-        return IO_CHECK_FAIL;
+        // Didn't answer at start-up: try again
+        IoStart s = start_expander();
+        return s == IO_POWER_UP ? IO_CHECK_STARTED : s == IO_KEPT ? IO_CHECK_KEPT : IO_CHECK_FAIL;
     }
     uint8_t config, output;
     if (!readReg(REG_CONFIG, config) || !readReg(REG_OUTPUT, output)) {
@@ -104,6 +117,15 @@ IoCheck io_check() {
                   config, output, relayBits);
     if (writeReg(REG_OUTPUT, relayBits) && writeReg(REG_CONFIG, 0x00)) return IO_CHECK_FIXED;
     return IO_CHECK_FAIL;
+}
+
+// A single missed answer is ignored; after a few the relays' state is no longer known.
+// The commanded relays are remembered, and set again if it comes back without them.
+IoCheck io_check() {
+    IoCheck c = check();
+    if (c != IO_CHECK_FAIL) misses = 0;
+    else if (misses < MISSES_LOST) misses++;
+    return c;
 }
 
 bool io_relay(int ch) { return relayBits & (1 << ch); }

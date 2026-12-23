@@ -21,4 +21,6 @@ private:
     enum State { CLOSED, RUNNING, RECOVERING };
     int txPin_, rxPin_;
     State state_ = CLOSED;
+    bool stuck_ = false;        // a frame is waiting with nobody acknowledging it
+    uint32_t stuckAt_ = 0;
 };

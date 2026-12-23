@@ -141,7 +141,11 @@ static void trackMismatch() {
         if (!io_relay(i)) dropAt[i] = 0;
         prevSensed[i] = sensedNow;
         if (!io_ready()) { faultReason[i] = FR_RELAY_BOARD; continue; }
-        if (faultReason[i] == FR_RELAY_BOARD) faultReason[i] = FR_NONE;
+        if (faultReason[i] == FR_RELAY_BOARD) {   // answering again: work the channel out afresh
+            faultReason[i] = FR_NONE;
+            mismatchSince[i] = 0;
+            loggedMismatch &= ~(1 << i);
+        }
 
         bool agree = !sensing(i) || io_sensed(i) == io_relay(i);
         if (agree) {
@@ -454,6 +458,9 @@ static void checkExpander() {
         uint8_t saved = prefs.getUChar("relays", 0);
         for (int i = 0; i < NUM_CHANNELS; i++) if (saved & (1 << i)) setChannel(i, true, "restored");
         relaysChangedAt = 0;
+    } else if (c == IO_CHECK_KEPT) {
+        Serial.println("Relay expander answering now: it had kept its relays");
+        relaysChangedAt = stamp(millis());   // save them, if the saved copy differs
     }
 }
 
@@ -485,7 +492,7 @@ void setup() {
     } else if (start == IO_KEPT) {
         // The relays held through the restart. Save them if the saved copy differs (it's
         // wiped by a full reflash), so the next power cycle restores them.
-        if (prefs.getUChar("relays", 0xFF) != io_relay_bits()) prefs.putUChar("relays", io_relay_bits());
+        if (!prefs.isKey("relays") || prefs.getUChar("relays", 0) != io_relay_bits()) prefs.putUChar("relays", io_relay_bits());
     }
 
     jumperId = io_read_unit_id();
@@ -495,7 +502,7 @@ void setup() {
     senseMask = prefs.getUChar("sense", defaultMask);
     uint8_t idOverride = prefs.getUChar("id", NO_OVERRIDE);
     uint8_t addr = prefs.getUChar("addr", 40);
-    uint32_t unique = (uint32_t)(ESP.getEfuseMac() & 0x1FFFFF);   // 21-bit unique number from the MAC
+    uint32_t unique = (uint32_t)(ESP.getEfuseMac() >> 24) & 0x1FFFFF;   // 21 bits from the MAC's last 3 bytes: the first 3 are the maker's
     char serial[16];
     snprintf(serial, sizeof(serial), "%06lX", (unsigned long)unique);
 

@@ -24,6 +24,7 @@ enum IoCheck {
     IO_CHECK_OK,        // all as expected
     IO_CHECK_FIXED,     // it had lost its outputs or settings and was set again
     IO_CHECK_STARTED,   // it didn't answer at start-up and now does: relays all off, ready
+    IO_CHECK_KEPT,      // it didn't answer at start-up and now does: it had held its relays
     IO_CHECK_FAIL,      // it doesn't answer
 };
 IoCheck io_check();

@@ -32,8 +32,8 @@ bool tNMEA2000_twai::CANSendFrame(unsigned long id, unsigned char len, const uns
     // error-passive and would retry its queue for ever, and the library would buffer
     // more behind it. All of that would go out, minutes old, when the cable is plugged
     // back in. So while error-passive keep at most one frame queued, as a probe that
-    // brings the bus back when it's acknowledged, and drop the rest. Returning true
-    // stops the library buffering them. Status repeats every 2 s, so nothing is lost
+    // brings the bus back when it's acknowledged, and drop the rest. checkBus() throws
+    // that one away too if it waits 2 s. Returning true stops the library buffering them. Status repeats every 2 s, so nothing is lost
     // that matters.
     twai_status_info_t s;
     if (twai_get_status_info(&s) == ESP_OK && s.tx_error_counter >= 128) {
@@ -66,6 +66,21 @@ void tNMEA2000_twai::checkBus() {
     if (state_ == CLOSED) return;
     twai_status_info_t s;
     if (twai_get_status_info(&s) != ESP_OK) return;
+
+    // The frame being retried can't be taken back, and it may be a switch command: delivered
+    // whenever the cable is plugged back in, it would switch a circuit by itself. So if
+    // nobody has acknowledged it for 2 s, restart the controller, which throws it away.
+    bool stuck = state_ == RUNNING && s.state == TWAI_STATE_RUNNING && s.tx_error_counter >= 128 && s.msgs_to_tx > 0;
+    if (!stuck) stuck_ = false;
+    else if (!stuck_) { stuck_ = true; stuckAt_ = millis(); }
+    else if (millis() - stuckAt_ >= 2000) {
+        stuck_ = false;
+        if (twai_stop() == ESP_OK) {
+            twai_clear_transmit_queue();
+            if (twai_start() != ESP_OK) state_ = RECOVERING;   // started again below
+        }
+        return;
+    }
 
     if (s.state == TWAI_STATE_BUS_OFF && state_ == RUNNING) {
         Serial.println("CAN: bus-off, recovering");
