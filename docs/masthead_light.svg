@@ -213,7 +213,7 @@ text{font:13px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#111111}
 <path d="M310 6 H344" stroke="#bdb7ae" stroke-width="1.8"/><text x="354" y="10">not in use</text>
 <rect x="460" y="-2" width="12" height="18" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="3 2"/><text x="480" y="10" class="byt">bypass holder: any spare bottom-row holder, labelled "masthead ANCHOR bypass", normally empty</text>
 <text x="0" y="48">Off (all relays off, bypass empty): red core at negative, black core not connected, light off. No combination of relays and bypass fuse can short +12V to negative.</text>
-<text x="0" y="68">The firmware switches the Tricolour and Link relays together, so the screen shows one light with Off, Tricolour and Anchor. Sense: one input on the red core, one on the black core.</text>
+<text x="0" y="68">Set the Link relay to follow the Tricolour with a rule on the touchscreen, so the screen shows one light with Off, Tricolour and Anchor. Sense: one input on the red core, one on the black core.</text>
 <text x="0" y="96" class="m">If the Link relay fails, the tricolour won't light (black core left unconnected); anchor and the bypass still work. Under way, the deck-level nav lights replace the tricolour.</text>
 </g>
 </svg>

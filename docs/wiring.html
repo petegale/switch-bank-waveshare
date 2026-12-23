@@ -348,7 +348,7 @@ tr.hl td{color:var(--accent);font-weight:600}
 <div><h3>25A relay</h3><p>CH8 only switches the coil, about 0.15A. Terminal 30 gets its own 25A fuse straight from +12V. Use a relay with a built-in diode, to protect CH8's contacts. Bypass B8 energises the coil, so it won't help if the 25A relay itself fails.</p></div>
 <div><h3>Sense</h3><p>Each DI reads its bottom-row screw: crimp the thin sense wire into the load wire's ring and run it back with the NO wire. Relay on but load dead: <b>Fault</b> on the screen. Bypassed: shown as <b>On</b>. DI8 reads terminal 87, so it catches a failed 25A relay too.</p></div>
 <div class="warn"><h3>Check the inputs on the bench first</h3><p>Waveshare doesn't document how the inputs are wired. With COM (top edge) to 0V and 12V on DI1, <code>status</code> should show input 1 on. If not, COM goes to +12V instead.</p></div>
-<div class="warn"><h3>Turn sensing back on</h3><p>Sensing is off on the demo unit. Once the sense wires are fitted, set <code>SENSE_ENABLED</code> back to <code>true</code> in <code>include/config.h</code> and flash. Any channel without a sense wire stays <code>false</code>.</p></div>
+<div class="warn"><h3>Turn sensing on</h3><p>Once the sense wires are fitted, take off the sense-off jumper if there is one, then type <code>sense all on</code> in the serial console. Turn it off for any channel without a sense wire, such as <code>sense 3 off</code>, or untick <b>Check for faults</b> on the touchscreen's setup page.</p></div>
 </div>
 
 <h2>Channel list</h2>

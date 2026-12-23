@@ -8,11 +8,12 @@ It's switched from the [touchscreen switch panel](https://github.com/petegale/sw
 - **Power-up:** all relays off, then the last saved state is restored. If only the ESP32 restarts (a crash or flashing) the relays stay exactly as they were.
 - **Control:** PGN 127502 (Switch Bank Control) and PGN 126208 Command Group Function for PGN 127501, which is what most MFDs send.
 - **Status:** PGN 127501 (Binary Switch Bank Status), sent on every change and every 2 s, and when another device requests it.
+- **No late switching:** a message nobody acknowledges within 2 s, such as with the network cable unplugged, is dropped, not sent later.
 - **Settings:** sensing per channel, set from the touchscreen over NMEA 2000 (PGN 61184, proprietary) or from the serial console.
 - **Device:** class 30 (Electrical Distribution), function 140 (Load Controller). The claimed bus address is saved across restarts.
 
 ## Download and flash
-Firmware, ready to flash (version 0.3.0): [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/latest/download/switch-unit.bin) (all versions are on the [releases page](https://github.com/petegale/switch-bank-waveshare/releases)).
+Firmware, ready to flash (version 0.3.0, which is older than the code here): [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/latest/download/switch-unit.bin) (all versions are on the [releases page](https://github.com/petegale/switch-bank-waveshare/releases)).
 
 No software to install: use Chrome or Edge on a computer.
 1. Download the file for your board (above).
@@ -70,14 +71,14 @@ Each channel reports what its digital input reads on the relay output, not what 
 | On | No | Fault: fuse blown, no supply or relay failed | Error |
 | Off | Yes | Bypass: the load is fed from elsewhere | On |
 
-If the relay board itself doesn't answer, every channel is sent as unavailable, and the touchscreen shows them as faults.
+If the relay board itself stops answering, at start-up or later, every channel is sent as unavailable until it's back. One or two missed answers are ignored.
 
 Fault and Bypass only show once the mismatch has lasted 500 ms.
 A spare channel with nothing wired to its input would sit in Fault, so turn its sensing off. It then reports its commanded state.
 
 ### Sensing on or off per channel
 Sensing is set for each channel and saved on the board, so it survives restarts. Flashing the full firmware file resets it (see Download and flash). Change it from:
-- the touchscreen's setup page (gear, then Set up circuits): the Sensed column for each channel
+- the touchscreen's setup page (gear, then **Set up from phone**): tap the circuit, then **Check for faults**
 - the serial console: `sense 3 off`, `sense all on`, or `sense` to show it
 
 `SENSE_ENABLED` in `include/config.h` is only the setting a new board starts with.
@@ -150,12 +151,14 @@ If an input reads ON when its relay is off (and the reverse), set `DI_ACTIVE_LOW
 | CAN TX / RX | 17 / 18 |
 | DI1–DI8 | 4–11 |
 | Relay expander TCA9554 (0x20), SDA / SCL | 42 / 41 |
-| RGB LED | 38: dim green while CAN runs, red when the bus is down |
+| RGB LED | 38: dim green while CAN runs, red when the bus is down, amber if the relay board isn't answering |
 
 ## Not done yet
 - The unit ID can't be set over the bus.
-- The firmware hasn't been tested on a live NMEA 2000 bus yet.
-- Saved sensing and the settings message (PGN 61184) build but haven't been flashed to a board yet. The bench board still runs the version with only the sense-off jumper.
+- It runs on the bench with the touchscreens, but hasn't been tested with real loads, on the boat or with a chart plotter.
+- The newest fixes haven't been flashed to a board yet: reporting a relay board that stops answering while running, and dropping messages nobody acknowledges.
+
+Known problems are in the [issues](https://github.com/petegale/switch-bank-waveshare/issues).
 
 ## Files
 - `include/config.h`: unit ID jumper pins, board pins, input polarity, timings
