@@ -43,7 +43,7 @@ static const uint32_t SAVE_DELAY_MS = 2000;
 static uint32_t relaysChangedAt = 0;   // 0 = saved
 
 static const unsigned long TransmitMessages[] = { 127501L, PGN_SETTINGS, 0 };
-static const unsigned long ReceiveMessages[]  = { 127502L, PGN_SETTINGS, 0 };
+static const unsigned long ReceiveMessages[]  = { 127501L, 127502L, PGN_SETTINGS, 0 };
 
 // A time to measure from later, where 0 means "not set". Never in the future: a stamp even
 // 1 ms ahead makes "how long ago" come out as 49 days.
@@ -59,13 +59,15 @@ static bool sendNow = true;
 // Switching and status
 // ---------------------------------------------------------------------------
 
-static void setChannel(int ch, bool on, const char *source) {
-    if (ch < 0 || ch >= NUM_CHANNELS) return;
-    if (io_relay(ch) == on) return;
-    if (!io_set_relay(ch, on)) return;   // reason already printed; status still shows the old state
+// False if the relay board didn't take it
+static bool setChannel(int ch, bool on, const char *source) {
+    if (ch < 0 || ch >= NUM_CHANNELS) return false;
+    if (io_relay(ch) == on) return io_ready();   // while the board isn't answering, nobody knows
+    if (!io_set_relay(ch, on)) return false;   // reason already printed; status still shows the old state
     if (on) liveSinceOn[ch] = false;
     Serial.printf("Relay %d %s (%s)\n", ch + 1, on ? "ON" : "OFF", source);
     relaysChangedAt = stamp(millis());
+    return true;
 }
 
 static void saveRelaysWhenQuiet() {
@@ -178,19 +180,21 @@ static tN2kBinaryStatus bankStatus() {
     return s;
 }
 
-static void sendStatus(tN2kBinaryStatus s) {
+// False if it couldn't go out, such as in the first half second while the unit claims its
+// address. Then it isn't marked as sent, and the next loop tries again.
+static bool sendStatus(tN2kBinaryStatus s) {
     tN2kMsg msg;
     SetN2kPGN127501(msg, bankInstance, s);
-    NMEA2000.SendMsg(msg);
+    if (!NMEA2000.SendMsg(msg)) return false;
     lastSent = s;
     lastSentAt = millis();
+    return true;
 }
 
 static void updateStatus() {
     tN2kBinaryStatus s = bankStatus();
     if (sendNow || s != lastSent || millis() - lastSentAt >= STATUS_INTERVAL_MS) {
-        sendNow = false;
-        sendStatus(s);
+        if (sendStatus(s)) sendNow = false;
     }
 }
 
@@ -210,8 +214,7 @@ static void sendSettings() {
     msg.AddByte(senseOffJumper ? 1 : 0);
     msg.AddByte(0xFF);
     msg.AddByte(0xFF);
-    NMEA2000.SendMsg(msg);
-    sendSettingsNow = false;
+    if (NMEA2000.SendMsg(msg)) sendSettingsNow = false;   // otherwise the next loop tries again
 }
 
 static void sendFaults() {
@@ -230,7 +233,7 @@ static void sendFaults() {
     msg.AddByte(FAULT_REPORT);
     msg.AddByte(bankInstance);
     for (int i = 0; i < NUM_CHANNELS; i += 2) msg.AddByte((faultReason[i] & 0x0F) | (faultReason[i + 1] << 4));
-    NMEA2000.SendMsg(msg);
+    if (!NMEA2000.SendMsg(msg)) return;
     memcpy(lastSentReasons, faultReason, sizeof(faultReason));
     lastFaultSentAt = millis();
 }
@@ -255,8 +258,32 @@ static void onSettingsMessage(const tN2kMsg &msg) {
     else if (type == GET_SETTINGS) sendSettingsNow = true;
 }
 
+// Another device reporting our unit ID: a jumper fallen off, say, so this unit started as
+// someone else. The touchscreen won't switch either one, but a chart plotter would switch both.
+static bool dupId = false;
+static uint32_t dupHeardAt = 0;
+static uint8_t dupAddr = 0;
+static const uint32_t DUP_CLEAR_MS = 10000;
+
+static void onOtherStatus(const tN2kMsg &msg) {
+    unsigned char instance;
+    tN2kBinaryStatus s;
+    if (!ParseN2kPGN127501(msg, instance, s) || instance != bankInstance || msg.Source == NMEA2000.GetN2kSource()) return;
+    if (!dupId) Serial.printf("WARNING: another device, at N2K address %u, is also switch unit %u. Check the ID jumpers on both\n", msg.Source, bankInstance);
+    dupId = true;
+    dupAddr = msg.Source;
+    dupHeardAt = millis();
+}
+
+static void checkDuplicate() {
+    if (!dupId || millis() - dupHeardAt < DUP_CLEAR_MS) return;
+    dupId = false;
+    Serial.printf("No other device is switch unit %u now\n", bankInstance);
+}
+
 static void onMessage(const tN2kMsg &msg) {
     if (msg.PGN == PGN_SETTINGS) { onSettingsMessage(msg); return; }
+    if (msg.PGN == 127501L) { onOtherStatus(msg); return; }
     if (msg.PGN != 127502L) return;
     unsigned char instance;
     tN2kBinaryStatus cmd;
@@ -312,8 +339,8 @@ protected:
                 uint8_t v = value[i] & 0x03;
                 if (ch >= NUM_CHANNELS || v > N2kOnOff_On) {
                     ec = N2kgfpec_RequestOrCommandParameterOutOfRange;
-                } else {
-                    setChannel(ch, v == N2kOnOff_On, "126208");
+                } else if (!setChannel(ch, v == N2kOnOff_On, "126208")) {
+                    ec = N2kgfpec_TemporarilyUnableToComply;   // the relay board didn't take it
                 }
             }
             AddAcknowledgeParameter(ack, i, ec);
@@ -337,6 +364,7 @@ static bool onIsoRequest(unsigned long pgn, unsigned char /*requester*/, int /*i
 
 static void applyUnitId(uint8_t id) {
     bankInstance = id;
+    dupId = false;
     // Device instance follows the unit ID, so MFD device lists tell the units apart.
     NMEA2000.SetDeviceInformationInstances(id & 0x07, id >> 3, 0);
     char desc[24];
@@ -369,8 +397,9 @@ static void setIdOverride(const char *arg) {
 static void printStatus() {
     Serial.printf("Switch unit %u (%s), N2K address %u, CAN %s, relay expander %s\n", bankInstance,
                   prefs.getUChar("id", NO_OVERRIDE) == NO_OVERRIDE ? "from jumpers" : "saved override",
-                  NMEA2000.GetN2kSource(), NMEA2000.busOk() ? "running" : "DOWN",
+                  NMEA2000.GetN2kSource(), !NMEA2000.busOk() ? "DOWN" : NMEA2000.alone() ? "running, but nobody else is on the network: check the cable" : "running",
                   io_expander_ok() ? "OK" : "NOT RESPONDING");
+    if (dupId) Serial.printf("WARNING: another device, at N2K address %u, has this unit's ID\n", dupAddr);
     Serial.printf("Sensing %02X%s\n", senseMask,
                   senseOffJumper ? ", overridden: sense-off jumper fitted, all channels report their commanded state" : "");
     for (int i = 0; i < NUM_CHANNELS; i++) {
@@ -439,11 +468,12 @@ static void handleSerial() {
 
 static void setLed() {
     static int shown = -1;
-    int want = !io_ready() ? 2 : NMEA2000.busOk() ? 1 : 0;
+    int want = !io_ready() ? 2 : !NMEA2000.busOk() || NMEA2000.alone() ? 0 : dupId ? 3 : 1;
     if (want == shown) return;
     shown = want;
     if (want == 1)      rgbLedWrite(PIN_STATUS_LED, 0, 12, 0);    // dim green: on the bus
-    else if (want == 0) rgbLedWrite(PIN_STATUS_LED, 20, 0, 0);    // red: CAN down
+    else if (want == 0) rgbLedWrite(PIN_STATUS_LED, 20, 0, 0);    // red: CAN down, or the network cable unplugged
+    else if (want == 3) rgbLedWrite(PIN_STATUS_LED, 14, 0, 14);   // purple: another device has this unit's ID
     else                rgbLedWrite(PIN_STATUS_LED, 20, 10, 0);   // amber: relay expander not working
 }
 
@@ -508,7 +538,7 @@ void setup() {
 
     NMEA2000.SetN2kCANSendFrameBufSize(150);
     NMEA2000.SetN2kCANReceiveFrameBufSize(150);
-    NMEA2000.SetProductInformation(serial, 1001, "8-ch Switch Unit", "0.3.0", "ESP32-S3-ETH-8DI-8RO-C", 1);
+    NMEA2000.SetProductInformation(serial, 1001, "8-ch Switch Unit", FW_VERSION, "ESP32-S3-ETH-8DI-8RO-C", 1);
     // Class 30 Electrical Distribution, function 140 Load Controller; 2046 = no registered manufacturer
     NMEA2000.SetDeviceInformation(unique, 140, 30, 2046);
     applyUnitId(idOverride == NO_OVERRIDE ? jumperId : idOverride);
@@ -539,6 +569,7 @@ void loop() {
     checkExpander();
     io_poll();
     trackMismatch();
+    checkDuplicate();
     updateStatus();
     sendFaults();
     if (sendSettingsNow && NMEA2000.busOk()) sendSettings();

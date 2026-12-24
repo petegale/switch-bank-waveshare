@@ -11,6 +11,10 @@ public:
     // Call from loop(): restarts the controller after bus-off.
     void checkBus();
     bool busOk() const { return state_ == RUNNING; }
+    // Nothing heard, and nothing we sent acknowledged, for a few seconds: the cable is
+    // unplugged, or there's nothing else on the network. Only for showing: sending goes on,
+    // as that's how the network is found again. Only means something if we send often.
+    bool alone() const { return alone_; }
 
 protected:
     bool CANOpen() override;
@@ -23,4 +27,9 @@ private:
     State state_ = CLOSED;
     bool stuck_ = false;        // a frame is waiting with nobody acknowledging it
     uint32_t stuckAt_ = 0;
+    static const uint32_t ALONE_MS = 5000;
+    void heard();
+    uint32_t heardAt_ = 0;
+    bool alone_ = false;
+    bool cutOff_ = false;       // was off the network: claim the address again once it's back
 };

@@ -151,12 +151,25 @@ If an input reads ON when its relay is off (and the reverse), set `DI_ACTIVE_LOW
 | CAN TX / RX | 17 / 18 |
 | DI1–DI8 | 4–11 |
 | Relay expander TCA9554 (0x20), SDA / SCL | 42 / 41 |
-| RGB LED | 38: dim green while CAN runs, red when the bus is down, amber if the relay board isn't answering |
+| RGB LED | 38: see below |
+
+The LED:
+| Colour | Meaning |
+|---|---|
+| Green | working, with other devices on the network |
+| Red | not on the network: the cable is unplugged, nothing else is on it, or a wiring fault |
+| Amber | the relay board isn't answering |
+| Purple | another switch unit has the same ID |
+
+`status` in the serial console says which in words.
+
+## Tests
+The [touchscreen's project](https://github.com/petegale/switch-controller) has tests that run this firmware and the touchscreen's together on a computer: `test/run.sh` there.
 
 ## Not done yet
 - The unit ID can't be set over the bus.
 - It runs on the bench with the touchscreens, but hasn't been tested with real loads, on the boat or with a chart plotter.
-- The newest fixes haven't been flashed to a board yet: reporting a relay board that stops answering while running, and dropping messages nobody acknowledges.
+- The newest fixes haven't been flashed to a board yet, only tested on a computer: reporting a relay board that stops answering while running, dropping messages nobody acknowledges, telling plotters when a relay couldn't be switched, the new LED colours, warning of another unit with the same ID, and claiming the network address again after a break.
 
 Known problems are in the [issues](https://github.com/petegale/switch-bank-waveshare/issues).
 
