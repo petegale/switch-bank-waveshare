@@ -1,0 +1,70 @@
+# The Release button: Actions > Release > Run workflow. Only ever runs when someone presses it.
+# Builds and tests main, then publishes the files with the notes in release-notes/<version>.md.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 0.4.0
+        required: true
+        type: string
+      prerelease:
+        description: Pre-release (untick once it's been tried on a board)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  ready:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the version
+        id: check
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          v="${VERSION#v}"
+          [ "$GITHUB_REF" = refs/heads/main ] || fail "Run this from main"
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "The version should look like 0.4.0"
+          grep -q "define FW_VERSION \"$v\"" include/config.h || fail "FW_VERSION in include/config.h isn't $v"
+          [ -s "release-notes/$v.md" ] || fail "Write release-notes/$v.md first"
+          tag=$(git ls-remote --tags origin "refs/tags/v$v") || fail "Couldn't read the tags"
+          [ -z "$tag" ] || fail "v$v is already released"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: ready
+    uses: ./.github/workflows/check.yml
+
+  publish:
+    needs: [ready, check]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write   # to create the release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: firmware-*
+          path: out
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.ready.outputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          ls -l out
+          [ "$(find out -name '*.bin' | wc -l)" = 1 ] || { echo "::error::Expected 1 firmware file(s)"; exit 1; }
+          gh release create "v$VERSION" out/*.bin --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v$VERSION" --notes-file "release-notes/$VERSION.md" --prerelease="$PRERELEASE"

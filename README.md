@@ -172,6 +172,9 @@ The LED:
 ## Tests
 The [touchscreen's project](https://github.com/petegale/switch-controller) has tests that run this firmware and the touchscreen's together on a computer: `test/run.sh` there. GitHub builds this firmware and runs those tests every time something is pushed to `main`.
 
+## Releasing
+To release a version, set `FW_VERSION` in `include/config.h`, write `release-notes/<version>.md`, update the version under [Download and flash](#download-and-flash) and push. Then on GitHub, open **Actions**, **Release**, **Run workflow** and type the version. It builds and tests everything before publishing.
+
 ## Not done yet
 - The unit ID can't be set over the bus.
 - It runs on the bench with the touchscreens, but hasn't been tested with real loads, on the boat or with a chart plotter.

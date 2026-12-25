@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:   # from release.yml
 
 permissions:
   contents: read
@@ -26,6 +27,21 @@ jobs:
           python-version: '3.13'
       - run: pip install platformio==6.2.0
       - run: pio run -d switch-bank-waveshare
+      # One file with everything, to flash at 0x0, as on the releases page
+      - name: Make the file to flash
+        run: |
+          mkdir out
+          app0=$(find ~/.platformio/packages/framework-arduinoespressif32/tools/partitions -name boot_app0.bin)
+          ~/.platformio/penv/bin/esptool --chip esp32s3 merge-bin -o "out/switch-unit.bin" \
+            --flash-mode keep --flash-freq keep --flash-size keep \
+            0x0 "$build/bootloader.bin" 0x8000 "$build/partitions.bin" 0xe000 "$app0" 0x10000 "$build/firmware.bin"
+        env:
+          build: switch-bank-waveshare/.pio/build/switch_unit
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware-switch-unit.bin
+          path: out/switch-unit.bin
+          if-no-files-found: error
       # The tests need the touchscreen's libraries, but not its firmware
       - run: pio pkg install -d switch-controller -e lcd_5b
       - run: sudo apt-get update && sudo apt-get install -y zsh clang
