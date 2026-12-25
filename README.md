@@ -1,5 +1,7 @@
 # NMEA 2000 switch unit
 
+[![Build and test](https://github.com/petegale/switch-bank-waveshare/actions/workflows/check.yml/badge.svg)](https://github.com/petegale/switch-bank-waveshare/actions/workflows/check.yml)
+
 Firmware for the Waveshare ESP32-S3-ETH-8DI-8RO-C (the CAN version) that makes the board an NMEA 2000 digital switching bank.
 It has 8 relays, and each relay's output is sensed by one digital input.
 It's switched from the [touchscreen switch panel](https://github.com/petegale/switch-controller), or from any chart plotter that supports NMEA 2000 digital switching.
@@ -168,7 +170,7 @@ The LED:
 `status` in the serial console says which in words.
 
 ## Tests
-The [touchscreen's project](https://github.com/petegale/switch-controller) has tests that run this firmware and the touchscreen's together on a computer: `test/run.sh` there.
+The [touchscreen's project](https://github.com/petegale/switch-controller) has tests that run this firmware and the touchscreen's together on a computer: `test/run.sh` there. GitHub builds this firmware and runs those tests every time something is pushed to `main`.
 
 ## Not done yet
 - The unit ID can't be set over the bus.
