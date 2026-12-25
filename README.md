@@ -13,7 +13,11 @@ It's switched from the [touchscreen switch panel](https://github.com/petegale/sw
 - **Device:** class 30 (Electrical Distribution), function 140 (Load Controller). The claimed bus address is saved across restarts.
 
 ## Download and flash
-Firmware, ready to flash (version 0.3.0, which is older than the code here): [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/latest/download/switch-unit.bin) (all versions are on the [releases page](https://github.com/petegale/switch-bank-waveshare/releases)).
+Firmware, ready to flash:
+- **Version 0.3.0:** [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/latest/download/switch-unit.bin). The last full release, older than the code here.
+- **Version 0.4.0, a pre-release:** [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/download/v0.4.0/switch-unit.bin). It matches the code here, but its [newest fixes](#not-done-yet) have only been tested on a computer. Try it on the bench first.
+
+All versions are on the [releases page](https://github.com/petegale/switch-bank-waveshare/releases).
 
 No software to install: use Chrome or Edge on a computer.
 1. Download the file for your board (above).
