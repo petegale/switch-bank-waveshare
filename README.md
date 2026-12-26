@@ -18,9 +18,7 @@ It's switched from the [touchscreen switch panel](https://github.com/petegale/sw
 - **Device:** class 30 (Electrical Distribution), function 140 (Load Controller). The claimed bus address is saved across restarts.
 
 ## Download and flash
-Firmware, ready to flash:
-- **Version 0.3.0:** [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/latest/download/switch-unit.bin). The last full release, older than the code here.
-- **Version 0.4.0, a pre-release:** [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/download/v0.4.0/switch-unit.bin). Try it on the bench first. The code here is newer: the buzzer on channel 9 and the fault alarm need [building yourself](#build-it-yourself) until the next release.
+Firmware, ready to flash: [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/latest/download/switch-unit.bin) (version 0.5.0). What's only been tested on a computer so far is listed under [Not done yet](#not-done-yet).
 
 All versions are on the [releases page](https://github.com/petegale/switch-bank-waveshare/releases).
 
@@ -33,7 +31,7 @@ No software to install: use Chrome or Edge on a computer.
 
 If Connect doesn't find the board, hold BOOT, press and release RESET, let go of BOOT and try again.
 
-Flashing resets the settings saved on the board: the unit ID override, sensing per channel and the fault alarm's channel. Set them again afterwards if you'd changed them. The relays stay as they were, and the unit saves them again straight after flashing, so the next power cycle restores them.
+Flashing resets the settings saved on the board: the unit ID override, sensing per channel and the fault alarm's channel. A touchscreen (0.6.0 or newer) gives back the last two by itself, but set the ID again if you'd changed it. The relays stay as they were, and the unit saves them again straight after flashing, so the next power cycle restores them.
 
 ### Build it yourself
 Open this folder in VS Code with the pioarduino extension, then Build and Upload. This keeps the saved settings.
@@ -89,7 +87,7 @@ A spare channel with nothing wired to its input would sit in Fault, so turn its 
 ### Sensing on or off per channel
 Sensing is set for each channel and saved on the board, so it survives restarts. Flashing the full firmware file resets it (see Download and flash). Change it from:
 - the touchscreen's setup page (gear, then **Set up from phone**): tap the circuit, then **Check for faults**
-- the serial console: `sense 3 off`, `sense all on`, or `sense` to show it
+- the serial console, if you have no touchscreen: `sense 3 off`, `sense all on`, or `sense` to show it. A touchscreen (0.6.0 or newer) keeps the setting and puts it back if it's changed here
 
 `SENSE_ENABLED` in `include/config.h` is only the setting a new board starts with.
 The unit and the touchscreen exchange this setting, the fault alarm's channel and fault reasons in a proprietary NMEA 2000 message (PGN 61184), described in `include/config.h`.
@@ -137,7 +135,7 @@ Rules:
 - **A relay stuck on** (welded contacts) can't be switched off from the screen. Pull fuse An to turn the circuit off.
 - **The 25 A relay channel (CH8 in the diagram)** is different: B8 only powers the 25 A relay's coil, so bypassing it doesn't help if the 25 A relay itself fails. Carry a spare 25 A relay for that circuit.
 
-What the screen shows: a bypassed circuit's sense input still sees the load powered, so it shows On, and tapping it doesn't turn it off.
+What the screen shows: a bypassed circuit's sense input still sees the load powered, so it stays green with BYPASS on it, and tapping it doesn't turn it off.
 This is the Bypass state in the table above. With sensing off for that channel, the screen shows the relay's state instead, so it may wrongly show Off.
 
 When commissioning, try the bypass on every essential circuit, and label the fuse box lid with which column is which circuit.

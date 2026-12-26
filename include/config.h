@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-#define FW_VERSION "0.4.0"   // sent to other devices on the network
+#define FW_VERSION "0.5.0"   // sent to other devices on the network
 
 // ---------------------------------------------------------------------------
 // Switch unit identity
@@ -110,6 +110,7 @@ static const uint32_t STATUS_INTERVAL_MS = 2000;
 //   5    report only: bit 0 = sense-off jumper fitted
 //   6-7  report only: the fault alarm's switch unit ID and channel. Channel 9 is the unit's own buzzer
 // Type 3 = set the fault alarm: 4 = its switch unit ID, 5 = its channel.
+// Types 4 and 5 are between touchscreens. Units ignore them.
 // A unit sends a report to everyone at start-up, when its settings change and
 // when asked. The same layout is in the touchscreen's src/unit_msg.h.
 //
