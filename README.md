@@ -8,7 +8,7 @@ It's switched from the [touchscreen switch panel](https://github.com/petegale/sw
 
 - **Switch unit ID 1–8**, set by jumpers on the internal header (see below), or any ID from 0 to 252 saved from the serial console. The ID is the switch bank instance, and the 8 relays are its channels 1–8.
 - **Buzzer:** channel 9 is the board's buzzer, switched like any other. It beeps while it's on, and is off after a restart.
-- **Fault alarm:** sounds for 30 seconds when a circuit is on but has no power, unless the fault is reset sooner. It's the buzzer, or a relay on any switch unit with a siren wired to it, chosen on the touchscreen's setup page. The units do this themselves, so it works with the touchscreen off. A channel with sensing off can't set it off.
+- **Fault alarm:** sounds for 30 seconds when a circuit is on but has no power, unless the fault is reset sooner. It's the buzzer, or a relay on any switch unit with a siren wired to it, chosen on the touchscreen's setup page. All the units use the same choice: a new one, or one that was off when it changed, picks it up from the others. The units do this themselves, so it works with the touchscreen off. A channel with sensing off can't set it off.
 - **Power-up:** all relays off, then the last saved state is restored. A siren used as the fault alarm stays off. If only the ESP32 restarts (a crash or flashing) the relays stay exactly as they were.
 - **Control:** PGN 127502 (Switch Bank Control) and PGN 126208 Command Group Function for PGN 127501, which is what most MFDs send.
 - **Status:** PGN 127501 (Binary Switch Bank Status), sent on every change and every 2 s, and when another device requests it.

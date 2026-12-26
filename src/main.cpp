@@ -33,11 +33,13 @@ static uint8_t jumperId = SWITCH_UNIT_ID_BASE;
 static bool senseOffJumper = false;   // set in setup()
 
 static uint8_t senseMask = 0;          // saved; bit 0 = channel 1
+static uint32_t settingsSentAt = 0;
 static bool sendSettingsNow = true;    // report the settings at start-up
 
 // The fault alarm, saved: this unit's own buzzer, or a relay on any unit (a siren, say)
 static const uint8_t OWN_UNIT = 0xFF;
 static uint8_t alarmUnit = OWN_UNIT, alarmCh = BUZZER + 1;   // the channel counted from 1
+static uint8_t alarmCount = 0;   // goes up with each change, so units can tell which choice is newest
 static bool alarmIsBuzzer() { return alarmCh == BUZZER + 1; }
 static bool alarmIsHere() { return !alarmIsBuzzer() && alarmUnit == bankInstance; }   // a relay on this unit
 
@@ -238,10 +240,12 @@ static void sendSettings() {
     msg.AddByte(SETTINGS_REPORT);
     msg.AddByte(bankInstance);
     msg.AddByte(senseMask);
-    msg.AddByte(senseOffJumper ? 1 : 0);
+    msg.AddByte((senseOffJumper ? 1 : 0) | alarmCount << 1);
     msg.AddByte(alarmUnit);
     msg.AddByte(alarmCh);
-    if (NMEA2000.SendMsg(msg)) sendSettingsNow = false;   // otherwise the next loop tries again
+    if (!NMEA2000.SendMsg(msg)) return;   // the next loop tries again
+    sendSettingsNow = false;
+    settingsSentAt = millis();
 }
 
 static void sendFaults() {
@@ -308,10 +312,10 @@ static void startAlarm(int ch) {
     alarmOut = ch;
 }
 
-static void setAlarm(uint8_t unit, uint8_t ch) {
-    if (ch < 1 || ch > BUZZER + 1) return;
-    if (ch == BUZZER + 1) unit = OWN_UNIT;
+static void setAlarm(uint8_t unit, uint8_t ch, uint8_t count) {
     sendSettingsNow = true;
+    alarmCount = count;
+    prefs.putUChar("alarmCount", count);
     if (unit == alarmUnit && ch == alarmCh) return;
     stopAlarm();
     alarmUnit = unit;
@@ -321,6 +325,25 @@ static void setAlarm(uint8_t unit, uint8_t ch) {
     if (alarmIsBuzzer()) Serial.println("Fault alarm: the buzzer");
     else Serial.printf("Fault alarm: unit %u channel %u\n", unit, ch);
     if (alarmIsHere()) setChannel(ch - 1, false, "now the fault alarm");
+}
+
+// Chosen on the touchscreen, which tells every unit it can hear
+static void chooseAlarm(uint8_t unit, uint8_t ch) {
+    if (ch < 1 || ch > BUZZER + 1) return;
+    if (ch == BUZZER + 1) unit = OWN_UNIT;
+    if (alarmCount && unit == alarmUnit && ch == alarmCh) sendSettingsNow = true;
+    else setAlarm(unit, ch, alarmCount % 127 + 1);
+}
+
+// Another unit's choice. A new unit, or one that was off when the alarm was changed, takes the
+// newer one. The first to hear an older one sends its own.
+static void onOtherAlarm(uint8_t id, uint8_t unit, uint8_t ch, uint8_t count) {
+    if (id == bankInstance || ch < 1 || ch > BUZZER + 1) return;   // two with one ID: sort that out first
+    if (count == alarmCount && unit == alarmUnit && ch == alarmCh) return;
+    int ahead = !count ? -1 : !alarmCount ? 1 : (count - alarmCount + 127) % 127;   // 1-63 = newer
+    if (ahead == 0) ahead = (unit << 8 | ch) > (alarmUnit << 8 | alarmCh) ? 1 : -1;   // any rule will do, if all use it
+    if (ahead > 0 && ahead < 64) setAlarm(unit, ch, count);
+    else if (alarmCount) sendSettingsNow = true;
 }
 
 // Another unit's fault report. It's repeated every 2 s while there are any.
@@ -369,10 +392,11 @@ static void onSettingsMessage(const tN2kMsg &msg) {
     uint8_t type = msg.GetByte(i);
     uint8_t instance = msg.GetByte(i);
     if (type == FAULT_REPORT && msg.DataLen >= 8) onOtherFaults(instance, msg.Data + i);
+    if (type == SETTINGS_REPORT && msg.DataLen >= 8) onOtherAlarm(instance, msg.Data[6], msg.Data[7], msg.Data[5] >> 1);
     if (instance != bankInstance) return;
     if (type == SET_ALARM && msg.DataLen >= 6) {
         uint8_t unit = msg.GetByte(i);
-        setAlarm(unit, msg.GetByte(i));
+        chooseAlarm(unit, msg.GetByte(i));
         return;
     }
     if (type == SET_SENSING && msg.DataLen >= 5) setSenseMask(msg.GetByte(i), "touchscreen");
@@ -660,6 +684,7 @@ void setup() {
     uint16_t alarm = prefs.getUShort("alarm", OWN_UNIT << 8 | (BUZZER + 1));
     alarmUnit = alarm >> 8;
     alarmCh = alarm & 0xFF;
+    alarmCount = prefs.getUChar("alarmCount", prefs.isKey("alarm") ? 1 : 0);
     uint8_t idOverride = prefs.getUChar("id", NO_OVERRIDE);
     uint8_t addr = prefs.getUChar("addr", 40);
     uint32_t unique = (uint32_t)(ESP.getEfuseMac() >> 24) & 0x1FFFFF;   // 21 bits from the MAC's last 3 bytes: the first 3 are the maker's
@@ -706,7 +731,7 @@ void loop() {
     updateBuzzer();
     updateStatus();
     sendFaults();
-    if (sendSettingsNow && NMEA2000.busOk()) sendSettings();
+    if ((sendSettingsNow || millis() - settingsSentAt >= SETTINGS_INTERVAL_MS) && NMEA2000.busOk()) sendSettings();
     handleSerial();
     setLed();
     saveRelaysWhenQuiet();
