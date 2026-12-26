@@ -88,7 +88,7 @@ static const uint32_t MISMATCH_FAULT_MS = 500;
 // Fault alarm
 // ---------------------------------------------------------------------------
 
-// Sounds this long when a circuit that's on loses power, unless the fault clears first
+// Sounds this long when a circuit that's on has no power, unless the fault clears first
 // (resetting it on the touchscreen switches the circuit off, which clears it).
 static const uint32_t ALARM_MS = 30000;
 

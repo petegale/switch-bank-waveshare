@@ -282,9 +282,9 @@ static void setSenseMask(uint8_t mask, const char *why) {
 // has it listens to every unit's fault reports and sounds it for all of them. The others stay
 // quiet, unless that unit isn't on the network: then they use their buzzers.
 
-struct OtherUnit { bool used; uint8_t id, lost; uint32_t at; };   // lost: channels that lost power while on
+struct OtherUnit { bool used; uint8_t id, dead; uint32_t at; };   // dead: channels that are on with no power
 static OtherUnit others[16];
-static uint8_t ownLost = 0;
+static uint8_t ownDead = 0;
 static int alarmOut = -1;               // the channel sounding, from 0; -1 = quiet
 static uint32_t alarmSince = 0;
 static uint32_t alarmUnitHeardAt = 0;   // 0 = never
@@ -292,7 +292,8 @@ static const uint32_t UNIT_LOST_MS = 10000;
 static uint32_t startedAt = 0;
 static bool heardAll = false;           // running long enough to have heard every unit
 
-static bool isLost(uint8_t reason) { return reason == FR_BLEW || reason == FR_NO_SUPPLY; }
+// On, but with no power: whether it went dead or never came on
+static bool isDead(uint8_t reason) { return reason == FR_BLEW || reason == FR_NO_SUPPLY || reason == FR_NO_OUTPUT; }
 
 static void stopAlarm() {
     int ch = alarmOut;
@@ -325,15 +326,15 @@ static void setAlarm(uint8_t unit, uint8_t ch) {
 // Another unit's fault report. It's repeated every 2 s while there are any.
 static void onOtherFaults(uint8_t id, const uint8_t *b) {
     if (id == bankInstance) return;
-    uint8_t lost = 0;
-    for (int i = 0; i < NUM_CHANNELS; i++) if (isLost(i & 1 ? b[i / 2] >> 4 : b[i / 2] & 0x0F)) lost |= 1 << i;
+    uint8_t dead = 0;
+    for (int i = 0; i < NUM_CHANNELS; i++) if (isDead(i & 1 ? b[i / 2] >> 4 : b[i / 2] & 0x0F)) dead |= 1 << i;
     OtherUnit *o = nullptr;
     for (OtherUnit &k : others) if (k.used && k.id == id) o = &k;
     if (!o) for (OtherUnit &k : others) if (!k.used) { o = &k; break; }
     if (!o) return;
     if (!o->used) *o = { true, id, 0, 0 };
-    bool isNew = lost & ~o->lost;
-    o->lost = lost;
+    bool isNew = dead & ~o->dead;
+    o->dead = dead;
     o->at = millis();
     // Just after start-up, these are old faults being repeated
     if (isNew && alarmIsHere() && heardAll) startAlarm(alarmCh - 1);
@@ -342,19 +343,19 @@ static void onOtherFaults(uint8_t id, const uint8_t *b) {
 static void updateAlarm() {
     uint32_t now = millis();
     if (now - startedAt > UNIT_LOST_MS) heardAll = true;
-    uint8_t lost = 0;
+    uint8_t dead = 0;
     for (int i = 0; i < NUM_CHANNELS; i++)
-        if (isLost(faultReason[i]) && !(alarmIsHere() && i == alarmCh - 1)) lost |= 1 << i;
-    bool isNew = lost & ~ownLost;
-    ownLost = lost;
+        if (isDead(faultReason[i]) && !(alarmIsHere() && i == alarmCh - 1)) dead |= 1 << i;
+    bool isNew = dead & ~ownDead;
+    ownDead = dead;
     if (isNew) {
         if (alarmIsHere()) startAlarm(alarmCh - 1);
         else if (alarmIsBuzzer() || !NMEA2000.busOk() || !alarmUnitHeardAt || now - alarmUnitHeardAt > UNIT_LOST_MS) startAlarm(BUZZER);
     }
-    bool any = lost;
+    bool any = dead;
     for (OtherUnit &o : others) {
         if (o.used && now - o.at > UNIT_LOST_MS) o.used = false;
-        if (o.used && o.lost && alarmIsHere()) any = true;
+        if (o.used && o.dead && alarmIsHere()) any = true;
     }
     if (alarmOut < 0) return;
     // Switched off by hand counts as silenced
