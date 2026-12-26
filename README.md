@@ -9,17 +9,18 @@ It's switched from the [touchscreen switch panel](https://github.com/petegale/sw
 - **Switch unit ID 1–8**, set by jumpers on the internal header (see below), or any ID from 0 to 252 saved from the serial console. The ID is the switch bank instance, and the 8 relays are its channels 1–8.
 - **Buzzer:** channel 9 is the board's buzzer, switched like any other. It beeps while it's on, and is off after a restart.
 - **Fault alarm:** sounds for 30 seconds when a circuit that's on loses power, unless the fault is reset sooner. It's the buzzer, or a relay on any switch unit with a siren wired to it, chosen on the touchscreen's setup page. The units do this themselves, so it works with the touchscreen off. A channel with sensing off can't set it off.
-- **Power-up:** all relays off, then the last saved state is restored. If only the ESP32 restarts (a crash or flashing) the relays stay exactly as they were.
+- **Power-up:** all relays off, then the last saved state is restored. A siren used as the fault alarm stays off. If only the ESP32 restarts (a crash or flashing) the relays stay exactly as they were.
 - **Control:** PGN 127502 (Switch Bank Control) and PGN 126208 Command Group Function for PGN 127501, which is what most MFDs send.
 - **Status:** PGN 127501 (Binary Switch Bank Status), sent on every change and every 2 s, and when another device requests it.
 - **No late switching:** a message nobody acknowledges within 2 s, such as with the network cable unplugged, is dropped, not sent later.
-- **Settings:** sensing per channel, set from the touchscreen over NMEA 2000 (PGN 61184, proprietary) or from the serial console.
+- **Settings:** sensing per channel and the fault alarm, set from the touchscreen over NMEA 2000 (PGN 61184, proprietary). Sensing can also be set from the serial console.
+- **Fault reasons:** why each circuit has faulted, sent to the touchscreen in the same PGN.
 - **Device:** class 30 (Electrical Distribution), function 140 (Load Controller). The claimed bus address is saved across restarts.
 
 ## Download and flash
 Firmware, ready to flash:
 - **Version 0.3.0:** [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/latest/download/switch-unit.bin). The last full release, older than the code here.
-- **Version 0.4.0, a pre-release:** [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/download/v0.4.0/switch-unit.bin). It matches the code here, but its [newest fixes](#not-done-yet) have only been tested on a computer. Try it on the bench first.
+- **Version 0.4.0, a pre-release:** [switch-unit.bin](https://github.com/petegale/switch-bank-waveshare/releases/download/v0.4.0/switch-unit.bin). Try it on the bench first. The code here is newer: the buzzer on channel 9 and the fault alarm need [building yourself](#build-it-yourself) until the next release.
 
 All versions are on the [releases page](https://github.com/petegale/switch-bank-waveshare/releases).
 
@@ -32,9 +33,10 @@ No software to install: use Chrome or Edge on a computer.
 
 If Connect doesn't find the board, hold BOOT, press and release RESET, let go of BOOT and try again.
 
-Flashing resets the settings saved on the board: the unit ID override and sensing per channel. Set them again afterwards if you'd changed them. The relays stay as they were, and the unit saves them again straight after flashing, so the next power cycle restores them.
+Flashing resets the settings saved on the board: the unit ID override, sensing per channel and the fault alarm's channel. Set them again afterwards if you'd changed them. The relays stay as they were, and the unit saves them again straight after flashing, so the next power cycle restores them.
 
-To build it yourself, open this folder in VS Code with the pioarduino extension, then Build and Upload.
+### Build it yourself
+Open this folder in VS Code with the pioarduino extension, then Build and Upload. This keeps the saved settings.
 
 ## Setting the switch unit ID
 The ID is read from the last three columns of the 2×14 header, once at power-up.
@@ -79,7 +81,7 @@ Each channel reports what its digital input reads on the relay output, not what 
 | On | No | Fault: fuse blown, no supply or relay failed | Error |
 | Off | Yes | Bypass: the load is fed from elsewhere | On |
 
-If the relay board itself stops answering, at start-up or later, every channel is sent as unavailable until it's back. One or two missed answers are ignored.
+If the relay board itself stops answering, at start-up or later, every relay channel is sent as unavailable until it's back. One or two missed answers are ignored.
 
 Fault and Bypass only show once the mismatch has lasted 500 ms.
 A spare channel with nothing wired to its input would sit in Fault, so turn its sensing off. It then reports its commanded state.
@@ -90,7 +92,7 @@ Sensing is set for each channel and saved on the board, so it survives restarts.
 - the serial console: `sense 3 off`, `sense all on`, or `sense` to show it
 
 `SENSE_ENABLED` in `include/config.h` is only the setting a new board starts with.
-The unit and the touchscreen exchange this setting in a proprietary NMEA 2000 message (PGN 61184), described in `include/config.h`.
+The unit and the touchscreen exchange this setting, the fault alarm's channel and fault reasons in a proprietary NMEA 2000 message (PGN 61184), described in `include/config.h`.
 
 ### Sense-off jumper
 To turn sensing off on all 8 channels at once, whatever the saved setting, fit a jumper cap across the top row of the header, between GPIO21 and the G pin to its left. Every channel then reports its commanded state, as on a board with no sense wires fitted. Fit or remove it with the power off, or restart the board afterwards. `status` in the serial console says when it's fitted.
@@ -150,7 +152,7 @@ If an input reads ON when its relay is off (and the reverse), set `DI_ACTIVE_LOW
 - `3 on`, `3 off`, `3 toggle`
 - `9 on` sounds the buzzer
 - `all off`: the relays
-- `status`, or `s`
+- `status`, or `s`: also shows which channel is the fault alarm
 - `id 12` saves a unit ID override, `id auto` clears it, `id` shows it
 - `sense 3 off`, `sense all on` change sensing, `sense` shows it
 
@@ -182,12 +184,12 @@ To release a version, set `FW_VERSION` in `include/config.h`, write `release-not
 ## Not done yet
 - The unit ID can't be set over the bus.
 - It runs on the bench with the touchscreens, but hasn't been tested with real loads, on the boat or with a chart plotter.
-- The newest fixes haven't been flashed to a board yet, only tested on a computer: reporting a relay board that stops answering while running, dropping messages nobody acknowledges, telling plotters when a relay couldn't be switched, the new LED colours, warning of another unit with the same ID, and claiming the network address again after a break.
+- These run on a board, but have only been tested on a computer: the fault alarm, reporting a relay board that stops answering while running, dropping messages nobody acknowledges, telling plotters when a relay couldn't be switched, the new LED colours, warning of another unit with the same ID, and claiming the network address again after a break.
 
 Known problems are in the [issues](https://github.com/petegale/switch-bank-waveshare/issues).
 
 ## Files
 - `include/config.h`: unit ID jumper pins, board pins, input polarity, timings
-- `src/main.cpp`: NMEA 2000 set-up, the switch PGNs, the settings message, saved sensing and the serial console
+- `src/main.cpp`: NMEA 2000 set-up, the switch PGNs, the settings message, saved sensing, the buzzer, the fault alarm and the serial console
 - `src/io.cpp`: relays (TCA9554), input debouncing and reading the ID and sense-off jumpers
 - `src/n2k_twai.cpp`: NMEA 2000 library glue for the ESP32-S3's CAN controller
