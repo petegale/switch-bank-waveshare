@@ -35,6 +35,12 @@ static bool senseOffJumper = false;   // set in setup()
 static uint8_t senseMask = 0;          // saved; bit 0 = channel 1
 static bool sendSettingsNow = true;    // report the settings at start-up
 
+// The fault alarm, saved: this unit's own buzzer, or a relay on any unit (a siren, say)
+static const uint8_t OWN_UNIT = 0xFF;
+static uint8_t alarmUnit = OWN_UNIT, alarmCh = BUZZER + 1;   // the channel counted from 1
+static bool alarmIsBuzzer() { return alarmCh == BUZZER + 1; }
+static bool alarmIsHere() { return !alarmIsBuzzer() && alarmUnit == bankInstance; }   // a relay on this unit
+
 static bool sensing(int ch) { return ((senseMask >> ch) & 1) && !senseOffJumper; }
 static const uint8_t NO_OVERRIDE = 0xFF;
 
@@ -91,7 +97,9 @@ static void updateBuzzer() {
 static void saveRelaysWhenQuiet() {
     if (relaysChangedAt && millis() - relaysChangedAt >= SAVE_DELAY_MS) {
         relaysChangedAt = 0;
-        if (prefs.getUChar("relays", 0) != io_relay_bits()) prefs.putUChar("relays", io_relay_bits());
+        uint8_t bits = io_relay_bits();
+        if (alarmIsHere()) bits &= ~(1 << (alarmCh - 1));   // never comes back on after a power cut
+        if (prefs.getUChar("relays", 0) != bits) prefs.putUChar("relays", bits);
     }
 }
 
@@ -231,8 +239,8 @@ static void sendSettings() {
     msg.AddByte(bankInstance);
     msg.AddByte(senseMask);
     msg.AddByte(senseOffJumper ? 1 : 0);
-    msg.AddByte(0xFF);
-    msg.AddByte(0xFF);
+    msg.AddByte(alarmUnit);
+    msg.AddByte(alarmCh);
     if (NMEA2000.SendMsg(msg)) sendSettingsNow = false;   // otherwise the next loop tries again
 }
 
@@ -267,12 +275,105 @@ static void setSenseMask(uint8_t mask, const char *why) {
     sendNow = true;
 }
 
+// ---------------------------------------------------------------------------
+// Fault alarm
+// ---------------------------------------------------------------------------
+// Each unit sounds its own buzzer for its own faults. With a relay as the alarm, the unit that
+// has it listens to every unit's fault reports and sounds it for all of them. The others stay
+// quiet, unless that unit isn't on the network: then they use their buzzers.
+
+struct OtherUnit { bool used; uint8_t id, lost; uint32_t at; };   // lost: channels that lost power while on
+static OtherUnit others[16];
+static uint8_t ownLost = 0;
+static int alarmOut = -1;               // the channel sounding, from 0; -1 = quiet
+static uint32_t alarmSince = 0;
+static uint32_t alarmUnitHeardAt = 0;   // 0 = never
+static const uint32_t UNIT_LOST_MS = 10000;
+static uint32_t startedAt = 0;
+static bool heardAll = false;           // running long enough to have heard every unit
+
+static bool isLost(uint8_t reason) { return reason == FR_BLEW || reason == FR_NO_SUPPLY; }
+
+static void stopAlarm() {
+    int ch = alarmOut;
+    alarmOut = -1;
+    if (ch >= 0) setChannel(ch, false, "alarm over");
+}
+
+static void startAlarm(int ch) {
+    alarmSince = millis();
+    if (alarmOut >= 0) return;   // already sounding: 30 seconds more
+    if (!setChannel(ch, true, "fault alarm")) setChannel(ch = BUZZER, true, "fault alarm, relay not answering");
+    alarmOut = ch;
+}
+
+static void setAlarm(uint8_t unit, uint8_t ch) {
+    if (ch < 1 || ch > BUZZER + 1) return;
+    if (ch == BUZZER + 1) unit = OWN_UNIT;
+    sendSettingsNow = true;
+    if (unit == alarmUnit && ch == alarmCh) return;
+    stopAlarm();
+    alarmUnit = unit;
+    alarmCh = ch;
+    alarmUnitHeardAt = stamp(millis());   // time for it to be heard
+    prefs.putUShort("alarm", unit << 8 | ch);
+    if (alarmIsBuzzer()) Serial.println("Fault alarm: the buzzer");
+    else Serial.printf("Fault alarm: unit %u channel %u\n", unit, ch);
+    if (alarmIsHere()) setChannel(ch - 1, false, "now the fault alarm");
+}
+
+// Another unit's fault report. It's repeated every 2 s while there are any.
+static void onOtherFaults(uint8_t id, const uint8_t *b) {
+    if (id == bankInstance) return;
+    uint8_t lost = 0;
+    for (int i = 0; i < NUM_CHANNELS; i++) if (isLost(i & 1 ? b[i / 2] >> 4 : b[i / 2] & 0x0F)) lost |= 1 << i;
+    OtherUnit *o = nullptr;
+    for (OtherUnit &k : others) if (k.used && k.id == id) o = &k;
+    if (!o) for (OtherUnit &k : others) if (!k.used) { o = &k; break; }
+    if (!o) return;
+    if (!o->used) *o = { true, id, 0, 0 };
+    bool isNew = lost & ~o->lost;
+    o->lost = lost;
+    o->at = millis();
+    // Just after start-up, these are old faults being repeated
+    if (isNew && alarmIsHere() && heardAll) startAlarm(alarmCh - 1);
+}
+
+static void updateAlarm() {
+    uint32_t now = millis();
+    if (now - startedAt > UNIT_LOST_MS) heardAll = true;
+    uint8_t lost = 0;
+    for (int i = 0; i < NUM_CHANNELS; i++)
+        if (isLost(faultReason[i]) && !(alarmIsHere() && i == alarmCh - 1)) lost |= 1 << i;
+    bool isNew = lost & ~ownLost;
+    ownLost = lost;
+    if (isNew) {
+        if (alarmIsHere()) startAlarm(alarmCh - 1);
+        else if (alarmIsBuzzer() || !NMEA2000.busOk() || !alarmUnitHeardAt || now - alarmUnitHeardAt > UNIT_LOST_MS) startAlarm(BUZZER);
+    }
+    bool any = lost;
+    for (OtherUnit &o : others) {
+        if (o.used && now - o.at > UNIT_LOST_MS) o.used = false;
+        if (o.used && o.lost && alarmIsHere()) any = true;
+    }
+    if (alarmOut < 0) return;
+    // Switched off by hand counts as silenced
+    bool on = alarmOut == BUZZER ? buzzing : io_relay(alarmOut);
+    if (!any || !on || now - alarmSince >= ALARM_MS) stopAlarm();
+}
+
 static void onSettingsMessage(const tN2kMsg &msg) {
     int i = 0;
     if (msg.DataLen < 4 || msg.Get2ByteUInt(i) != SETTINGS_PREFIX) return;
     uint8_t type = msg.GetByte(i);
     uint8_t instance = msg.GetByte(i);
+    if (type == FAULT_REPORT && msg.DataLen >= 8) onOtherFaults(instance, msg.Data + i);
     if (instance != bankInstance) return;
+    if (type == SET_ALARM && msg.DataLen >= 6) {
+        uint8_t unit = msg.GetByte(i);
+        setAlarm(unit, msg.GetByte(i));
+        return;
+    }
     if (type == SET_SENSING && msg.DataLen >= 5) setSenseMask(msg.GetByte(i), "touchscreen");
     else if (type == GET_SETTINGS) sendSettingsNow = true;
 }
@@ -287,7 +388,9 @@ static const uint32_t DUP_CLEAR_MS = 10000;
 static void onOtherStatus(const tN2kMsg &msg) {
     unsigned char instance;
     tN2kBinaryStatus s;
-    if (!ParseN2kPGN127501(msg, instance, s) || instance != bankInstance || msg.Source == NMEA2000.GetN2kSource()) return;
+    if (!ParseN2kPGN127501(msg, instance, s)) return;
+    if (instance == alarmUnit) alarmUnitHeardAt = stamp(millis());
+    if (instance != bankInstance || msg.Source == NMEA2000.GetN2kSource()) return;
     if (!dupId) Serial.printf("WARNING: another device, at N2K address %u, is also switch unit %u. Check the ID jumpers on both\n", msg.Source, bankInstance);
     dupId = true;
     dupAddr = msg.Source;
@@ -429,6 +532,8 @@ static void printStatus() {
         if (faultReason[i]) Serial.printf("     reason: %s\n", REASON_NAMES[faultReason[i]]);
     }
     Serial.printf("  %d: buzzer %s\n", BUZZER + 1, buzzing ? "on" : "off");
+    if (alarmIsBuzzer()) Serial.printf("Fault alarm: the buzzer%s\n", alarmOut >= 0 ? ", sounding" : "");
+    else Serial.printf("Fault alarm: unit %u channel %u%s\n", alarmUnit, alarmCh, alarmOut >= 0 ? ", sounding" : "");
 }
 
 static void handleSerial() {
@@ -551,6 +656,9 @@ void setup() {
     uint8_t defaultMask = 0;
     for (int i = 0; i < NUM_CHANNELS; i++) if (SENSE_ENABLED[i]) defaultMask |= 1 << i;
     senseMask = prefs.getUChar("sense", defaultMask);
+    uint16_t alarm = prefs.getUShort("alarm", OWN_UNIT << 8 | (BUZZER + 1));
+    alarmUnit = alarm >> 8;
+    alarmCh = alarm & 0xFF;
     uint8_t idOverride = prefs.getUChar("id", NO_OVERRIDE);
     uint8_t addr = prefs.getUChar("addr", 40);
     uint32_t unique = (uint32_t)(ESP.getEfuseMac() >> 24) & 0x1FFFFF;   // 21 bits from the MAC's last 3 bytes: the first 3 are the maker's
@@ -563,6 +671,7 @@ void setup() {
     // Class 30 Electrical Distribution, function 140 Load Controller; 2046 = no registered manufacturer
     NMEA2000.SetDeviceInformation(unique, 140, 30, 2046);
     applyUnitId(idOverride == NO_OVERRIDE ? jumperId : idOverride);
+    if (alarmIsHere()) setChannel(alarmCh - 1, false, "alarm quiet after restart");
     NMEA2000.SetMode(tNMEA2000::N2km_ListenAndNode, addr);
     NMEA2000.EnableForward(false);
     NMEA2000.ExtendTransmitMessages(TransmitMessages);
@@ -576,6 +685,7 @@ void setup() {
     Serial.printf("NMEA 2000 switch unit %u, serial %s, relays %s\n", bankInstance, serial,
                   start == IO_KEPT ? "kept from before restart" : "restored from saved state");
     printStatus();
+    startedAt = millis();
     startWatchdog();
 }
 
@@ -591,6 +701,7 @@ void loop() {
     io_poll();
     trackMismatch();
     checkDuplicate();
+    updateAlarm();
     updateBuzzer();
     updateStatus();
     sendFaults();

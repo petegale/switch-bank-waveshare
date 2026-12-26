@@ -85,6 +85,14 @@ static const uint32_t DEBOUNCE_MS = 30;
 static const uint32_t MISMATCH_FAULT_MS = 500;
 
 // ---------------------------------------------------------------------------
+// Fault alarm
+// ---------------------------------------------------------------------------
+
+// Sounds this long when a circuit that's on loses power, unless the fault clears first
+// (resetting it on the touchscreen switches the circuit off, which clears it).
+static const uint32_t ALARM_MS = 30000;
+
+// ---------------------------------------------------------------------------
 // NMEA 2000 timing
 // ---------------------------------------------------------------------------
 
@@ -100,6 +108,8 @@ static const uint32_t STATUS_INTERVAL_MS = 2000;
 //   3    switch unit ID (bank instance)
 //   4    sensing, bit 0 = channel 1 (set and report)
 //   5    report only: bit 0 = sense-off jumper fitted
+//   6-7  report only: the fault alarm's switch unit ID and channel. Channel 9 is the unit's own buzzer
+// Type 3 = set the fault alarm: 4 = its switch unit ID, 5 = its channel.
 // A unit sends a report to everyone at start-up, when its settings change and
 // when asked. The same layout is in the touchscreen's src/unit_msg.h.
 //
@@ -112,5 +122,5 @@ static const uint32_t STATUS_INTERVAL_MS = 2000;
 // 5 relay board not answering.
 static const uint32_t PGN_SETTINGS = 61184;
 static const uint16_t SETTINGS_PREFIX = 0x9FFE;
-enum { SET_SENSING = 1, GET_SETTINGS = 2, SETTINGS_REPORT = 0x81, FAULT_REPORT = 0x82 };
+enum { SET_SENSING = 1, GET_SETTINGS = 2, SET_ALARM = 3, SETTINGS_REPORT = 0x81, FAULT_REPORT = 0x82 };
 enum { FR_NONE = 0, FR_BLEW = 1, FR_NO_OUTPUT = 2, FR_NO_SUPPLY = 3, FR_BYPASS = 4, FR_RELAY_BOARD = 5 };
