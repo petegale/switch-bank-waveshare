@@ -45,6 +45,12 @@ static const uint8_t TCA9554_ADDR = 0x20;
 
 static const int PIN_STATUS_LED = 38;
 
+// The board's buzzer is one more channel after the relays. It beeps while it's on, isn't
+// sensed or saved, and is off after a restart.
+static const int PIN_BUZZER = 46;
+static const int BUZZER = NUM_CHANNELS;   // counted from 0, so channel 9
+static const uint32_t BUZZER_HZ = 2700, BEEP_MS = 250;
+
 // ---------------------------------------------------------------------------
 // Sensing
 // ---------------------------------------------------------------------------

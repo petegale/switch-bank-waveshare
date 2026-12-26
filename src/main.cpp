@@ -1,6 +1,6 @@
 // NMEA 2000 digital switch unit on a Waveshare ESP32-S3-ETH-8DI-8RO-C.
 //
-//  - Relays 1..8 are channels 1..8 of one switch bank. The bank instance is the
+//  - Relays 1..8 are channels 1..8 of one switch bank, and the buzzer is channel 9. The bank instance is the
 //    switch unit ID, set by header jumpers (see config.h) unless a saved
 //    override is set from the serial console.
 //  - All relays are off at power-up, then the last saved state is restored.
@@ -59,8 +59,15 @@ static bool sendNow = true;
 // Switching and status
 // ---------------------------------------------------------------------------
 
+static bool buzzing = false;
+
 // False if the relay board didn't take it
 static bool setChannel(int ch, bool on, const char *source) {
+    if (ch == BUZZER) {
+        if (on != buzzing) Serial.printf("Buzzer %s (%s)\n", on ? "ON" : "OFF", source);
+        buzzing = on;
+        return true;
+    }
     if (ch < 0 || ch >= NUM_CHANNELS) return false;
     if (io_relay(ch) == on) return io_ready();   // while the board isn't answering, nobody knows
     if (!io_set_relay(ch, on)) return false;   // reason already printed; status still shows the old state
@@ -68,6 +75,17 @@ static bool setChannel(int ch, bool on, const char *source) {
     Serial.printf("Relay %d %s (%s)\n", ch + 1, on ? "ON" : "OFF", source);
     relaysChangedAt = stamp(millis());
     return true;
+}
+
+// Beep, beep, beep while it's on
+static void updateBuzzer() {
+    static bool sounding = false;
+    static uint32_t changedAt = 0;
+    bool want = buzzing && (!sounding ? millis() - changedAt >= BEEP_MS : millis() - changedAt < BEEP_MS);
+    if (want == sounding) return;
+    sounding = want;
+    changedAt = millis();
+    ledcWrite(PIN_BUZZER, sounding ? 512 : 0);   // half of 10 bits: loudest
 }
 
 static void saveRelaysWhenQuiet() {
@@ -170,8 +188,9 @@ static void trackMismatch() {
 
 static tN2kBinaryStatus bankStatus() {
     tN2kBinaryStatus s;
-    N2kResetBinaryStatus(s);   // channels 9..28: unavailable
-    // Relay board not answering: the relays' state isn't known, so all stay unavailable
+    N2kResetBinaryStatus(s);   // channels 10..28: unavailable
+    N2kSetStatusBinaryOnStatus(s, buzzing ? N2kOnOff_On : N2kOnOff_Off, BUZZER + 1);
+    // Relay board not answering: the relays' state isn't known, so they stay unavailable
     // (the touchscreen would run its rules on a made-up state). The fault report says why.
     if (!io_ready()) return s;
     for (int i = 0; i < NUM_CHANNELS; i++) {
@@ -288,7 +307,7 @@ static void onMessage(const tN2kMsg &msg) {
     unsigned char instance;
     tN2kBinaryStatus cmd;
     if (!ParseN2kPGN127502(msg, instance, cmd) || instance != bankInstance) return;
-    for (int i = 0; i < NUM_CHANNELS; i++) {
+    for (int i = 0; i <= BUZZER; i++) {
         tN2kOnOff v = N2kGetStatusOnBinaryStatus(cmd, i + 1);
         if (v == N2kOnOff_On || v == N2kOnOff_Off) setChannel(i, v == N2kOnOff_On, "127502");
     }
@@ -337,7 +356,7 @@ protected:
             } else if (field[i] >= 2) {
                 int ch = field[i] - 2;   // indicator 1 is field 2
                 uint8_t v = value[i] & 0x03;
-                if (ch >= NUM_CHANNELS || v > N2kOnOff_On) {
+                if (ch > BUZZER || v > N2kOnOff_On) {
                     ec = N2kgfpec_RequestOrCommandParameterOutOfRange;
                 } else if (!setChannel(ch, v == N2kOnOff_On, "126208")) {
                     ec = N2kgfpec_TemporarilyUnableToComply;   // the relay board didn't take it
@@ -409,6 +428,7 @@ static void printStatus() {
                       STATE_NAMES[channelState(i)]);
         if (faultReason[i]) Serial.printf("     reason: %s\n", REASON_NAMES[faultReason[i]]);
     }
+    Serial.printf("  %d: buzzer %s\n", BUZZER + 1, buzzing ? "on" : "off");
 }
 
 static void handleSerial() {
@@ -451,16 +471,16 @@ static void handleSerial() {
         bool on = !strcmp(action, "on");
         bool toggle = !strcmp(action, "toggle") || !strcmp(action, "t");
         if (!on && !toggle && strcmp(action, "off") != 0) {
-            Serial.println("Commands: <1-8|all> <on|off|toggle>, status, id <0-252|auto>, sense <1-8|all> <on|off>");
+            Serial.println("Commands: <1-9|all> <on|off|toggle>, status, id <0-252|auto>, sense <1-8|all> <on|off>");
             continue;
         }
         int first = 0, last = NUM_CHANNELS - 1;
         if (strcmp(target, "all") != 0) {
             int ch = atoi(target);
-            if (ch < 1 || ch > NUM_CHANNELS) { Serial.println("Channel must be 1-8 or all"); continue; }
+            if (ch < 1 || ch > BUZZER + 1) { Serial.println("Channel must be 1-9 or all"); continue; }
             first = last = ch - 1;
         }
-        for (int i = first; i <= last; i++) setChannel(i, toggle ? !io_relay(i) : on, "serial");
+        for (int i = first; i <= last; i++) setChannel(i, toggle ? !(i == BUZZER ? buzzing : io_relay(i)) : on, "serial");
     }
 }
 
@@ -507,6 +527,7 @@ void setup() {
     IoStart start = io_begin();
     setCpuFrequencyMhz(80);   // plenty for this job, and saves power (240 is the default)
     Serial.begin(115200);
+    ledcAttach(PIN_BUZZER, BUZZER_HZ, 10);
     delay(200);
 
     prefs.begin("n2k", false);
@@ -570,6 +591,7 @@ void loop() {
     io_poll();
     trackMismatch();
     checkDuplicate();
+    updateBuzzer();
     updateStatus();
     sendFaults();
     if (sendSettingsNow && NMEA2000.busOk()) sendSettings();

@@ -7,6 +7,7 @@ It has 8 relays, and each relay's output is sensed by one digital input.
 It's switched from the [touchscreen switch panel](https://github.com/petegale/switch-controller), or from any chart plotter that supports NMEA 2000 digital switching.
 
 - **Switch unit ID 1–8**, set by jumpers on the internal header (see below), or any ID from 0 to 252 saved from the serial console. The ID is the switch bank instance, and the 8 relays are its channels 1–8.
+- **Buzzer:** channel 9 is the board's buzzer, switched like any other. It beeps while it's on, and is off after a restart.
 - **Power-up:** all relays off, then the last saved state is restored. If only the ESP32 restarts (a crash or flashing) the relays stay exactly as they were.
 - **Control:** PGN 127502 (Switch Bank Control) and PGN 126208 Command Group Function for PGN 127501, which is what most MFDs send.
 - **Status:** PGN 127501 (Binary Switch Bank Status), sent on every change and every 2 s, and when another device requests it.
@@ -146,7 +147,8 @@ If an input reads ON when its relay is off (and the reverse), set `DI_ACTIVE_LOW
 
 ## Serial console (115200)
 - `3 on`, `3 off`, `3 toggle`
-- `all off`
+- `9 on` sounds the buzzer
+- `all off`: the relays
 - `status`, or `s`
 - `id 12` saves a unit ID override, `id auto` clears it, `id` shows it
 - `sense 3 off`, `sense all on` change sensing, `sense` shows it
@@ -157,6 +159,7 @@ If an input reads ON when its relay is off (and the reverse), set `DI_ACTIVE_LOW
 | CAN TX / RX | 17 / 18 |
 | DI1–DI8 | 4–11 |
 | Relay expander TCA9554 (0x20), SDA / SCL | 42 / 41 |
+| Buzzer | 46 |
 | RGB LED | 38: see below |
 
 The LED:
