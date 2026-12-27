@@ -8,12 +8,12 @@ It's switched from the [touchscreen switch panel](https://github.com/petegale/sw
 
 - **Switch unit ID 1–8**, set by jumpers on the internal header (see below), or any ID from 0 to 252 saved from the serial console. The ID is the switch bank instance, and the 8 relays are its channels 1–8.
 - **Buzzer:** channel 9 is the board's buzzer, switched like any other. It beeps while it's on, and is off after a restart.
-- **Fault alarm:** sounds for 30 seconds when a circuit is on but has no power, unless the fault is reset sooner. It's the buzzer, or a relay on any switch unit with a siren wired to it, chosen on the touchscreen's setup page. The units do this themselves, so it works with the touchscreen off. A channel with sensing off can't set it off.
+- **Fault alarm:** sounds for 30 seconds when a circuit is on but has no power, unless the fault is reset sooner. It's the buzzer, or a relay on any switch unit with a siren wired to it, chosen on the touchscreen's setup page. The units do this themselves, so it works with the touchscreen off.
 - **Power-up:** all relays off, then the last saved state is restored. A siren used as the fault alarm stays off. If only the ESP32 restarts (a crash or flashing) the relays stay exactly as they were.
 - **Control:** PGN 127502 (Switch Bank Control) and PGN 126208 Command Group Function for PGN 127501, which is what most MFDs send.
 - **Status:** PGN 127501 (Binary Switch Bank Status), sent on every change and every 2 s, and when another device requests it.
 - **No late switching:** a message nobody acknowledges within 2 s, such as with the network cable unplugged, is dropped, not sent later.
-- **Settings:** sensing per channel and the fault alarm, set from the touchscreen over NMEA 2000 (PGN 61184, proprietary). Sensing can also be set from the serial console.
+- **Settings:** the fault alarm's channel, set from the touchscreen over NMEA 2000 (PGN 61184, proprietary).
 - **Fault reasons:** why each circuit has faulted, sent to the touchscreen in the same PGN.
 - **Device:** class 30 (Electrical Distribution), function 140 (Load Controller). The claimed bus address is saved across restarts.
 
@@ -31,7 +31,7 @@ No software to install: use Chrome or Edge on a computer.
 
 If Connect doesn't find the board, hold BOOT, press and release RESET, let go of BOOT and try again.
 
-Flashing resets the settings saved on the board: the unit ID override, sensing per channel and the fault alarm's channel. A touchscreen (0.6.0 or newer) gives back the last two by itself, but set the ID again if you'd changed it. The relays stay as they were, and the unit saves them again straight after flashing, so the next power cycle restores them.
+Flashing resets the settings saved on the board: the unit ID override and the fault alarm's channel. A touchscreen (0.6.0 or newer) gives back the alarm's channel by itself, but set the ID again if you'd changed it. The relays stay as they were, and the unit saves them again straight after flashing, so the next power cycle restores them.
 
 ### Build it yourself
 Open this folder in VS Code with the pioarduino extension, then Build and Upload. This keeps the saved settings.
@@ -82,18 +82,14 @@ Each channel reports what its digital input reads on the relay output, not what 
 If the relay board itself stops answering, at start-up or later, every relay channel is sent as unavailable until it's back. One or two missed answers are ignored.
 
 Fault and Bypass only show once the mismatch has lasted 500 ms.
-A spare channel with nothing wired to its input would sit in Fault, so turn its sensing off. It then reports its commanded state.
 
-### Sensing on or off per channel
-Sensing is set for each channel and saved on the board, so it survives restarts. Flashing the full firmware file resets it (see Download and flash). Change it from:
-- the touchscreen's setup page (gear, then **Set up from phone**): tap the circuit, then **Check for faults**
-- the serial console, if you have no touchscreen: `sense 3 off`, `sense all on`, or `sense` to show it. A touchscreen (0.6.0 or newer) keeps the setting and puts it back if it's changed here
+### Every circuit in use is sensed
+There's no setting to turn sensing off for a channel. A circuit that couldn't show a fault would look the same as the ones that can, and people would trust it. A spare channel needs nothing: it's off with a dead input, so it reads Off.
 
-`SENSE_ENABLED` in `include/config.h` is only the setting a new board starts with.
-The unit and the touchscreen exchange this setting, the fault alarm's channel and fault reasons in a proprietary NMEA 2000 message (PGN 61184), described in `include/config.h`.
+The unit and the touchscreen exchange the fault alarm's channel and fault reasons in a proprietary NMEA 2000 message (PGN 61184), described in `include/config.h`.
 
-### Sense-off jumper
-To turn sensing off on all 8 channels at once, whatever the saved setting, fit a jumper cap across the top row of the header, between GPIO21 and the G pin to its left. Every channel then reports its commanded state, as on a board with no sense wires fitted. Fit or remove it with the power off, or restart the board afterwards. `status` in the serial console says when it's fitted.
+### Sense-off jumper: bench use only
+A board on the bench has no sense wires. To turn sensing off on all 8 channels, fit a jumper cap across the top row of the header, between GPIO21 and the G pin to its left. Every channel then reports its commanded state, so no fault can show, and the touchscreen has an alert saying so. Never leave it fitted on the boat. Fit or remove it with the power off, or restart the board afterwards. `status` in the serial console says when it's fitted.
 
 ## Wiring
 ![Wiring of one switch unit and its 16-way fuse box: the top-row fuses feed each relay, each relay output runs to the bottom-row screw in its column, and the load and sense wires leave from there](docs/wiring.svg)
@@ -106,7 +102,9 @@ Terminals are drawn where they sit on the case. `docs/wiring.html` is the same d
   The bottom row's fuse holders are normally empty. They are the bypass, described below.
 - **Negative busbar:** load negatives, the unit's input COM and the 25 A relay's terminal 85 all return here.
 - **Sense:** DIn is wired to channel n's bottom-row screw. Crimp the thin sense wire into the load wire's ring and run it back with the NO wire. Connect the DI block's COM terminal to the negative busbar and leave DGND unconnected. The inputs accept 5–36 V.
-- **Heavy loads:** a channel can drive the coil of a 25 A automotive relay (CH8 in the diagram). Terminal 30 gets its own 25 A fuse straight from +12 V. Use a relay with a built-in diode, or fit one across 85–86 with the band to 86, to protect the board relay's contacts. Sense terminal 87, so a failed 25 A relay shows as Fault.
+  The sense wire must be able to carry its circuit's full fuse current. If it can't, fit a 1 A inline fuse at the end where it joins the circuit. If that fuse blows, the circuit shows as Fault while it's on, so it can't go unnoticed.
+- **Heavy loads:** a channel can drive the coil of an automotive relay (CH8 in the diagram, with a 25 A one). Terminal 30 gets its own fuse straight from +12 V, no bigger than the relay's rating or the cable's. Use a relay with a resistor or diode built in across its coil, to protect the board relay's contacts. With a diode, 86 is usually the positive side: check the diagram on the relay. Sense terminal 87, so a blown main or coil fuse, or a failed relay, shows as Fault. That sense wire is on a bigger fuse than the others, so it usually needs the 1 A fuse, close to 87.
+  To find which part failed, switch the circuit off and on and listen to the automotive relay. If it clicks, check the main fuse, then the relay and its connections. If it doesn't, check the coil's fuse and wiring, then swap in a spare relay.
 - **CAN:** connect CANH and CANL to the backbone through a drop cable. Fit the board's 120R jumper only if it is at the end of the backbone.
 
 ### Bypass fuses: the safety fallback
@@ -133,10 +131,10 @@ Rules:
 - **Never fit both An and Bn.** With both in, the circuit has two fuses in parallel, so twice the current can flow before either blows and the cable is no longer protected. Always move the fuse; don't add a second one.
 - **Use the same fuse rating in Bn as in An.** The fuse protects the cable, and that doesn't change when the relay is bypassed.
 - **A relay stuck on** (welded contacts) can't be switched off from the screen. Pull fuse An to turn the circuit off.
-- **The 25 A relay channel (CH8 in the diagram)** is different: B8 only powers the 25 A relay's coil, so bypassing it doesn't help if the 25 A relay itself fails. Carry a spare 25 A relay for that circuit.
+- **A channel with an automotive relay (CH8 in the diagram)** is different: B8 only powers that relay's coil, so bypassing it doesn't help if the relay itself fails. Carry a spare relay for that circuit.
 
 What the screen shows: a bypassed circuit's sense input still sees the load powered, so it stays green with BYPASS on it, and tapping it doesn't turn it off.
-This is the Bypass state in the table above. With sensing off for that channel, the screen shows the relay's state instead, so it may wrongly show Off.
+This is the Bypass state in the table above.
 
 When commissioning, try the bypass on every essential circuit, and label the fuse box lid with which column is which circuit.
 
@@ -152,7 +150,6 @@ If an input reads ON when its relay is off (and the reverse), set `DI_ACTIVE_LOW
 - `all off`: the relays
 - `status`, or `s`: also shows which channel is the fault alarm
 - `id 12` saves a unit ID override, `id auto` clears it, `id` shows it
-- `sense 3 off`, `sense all on` change sensing, `sense` shows it
 
 ## Board pins (Waveshare wiki)
 | Function | GPIO |

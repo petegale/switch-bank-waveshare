@@ -63,17 +63,14 @@ static const uint32_t BUZZER_HZ = 2700, BEEP_MS = 250;
 // inverted (the serial "status" command shows raw levels), flip this.
 static const bool DI_ACTIVE_LOW = true;
 
-// Per channel: is the DI wired to sense this relay? A channel with sensing off
-// reports its commanded state instead (use for spare relays with nothing wired
-// to their DI, so they don't sit in Fault).
-// This is only the default for a new board: the setting is saved on the board and
-// changed from the touchscreen's setup page or the serial console ("sense 3 off").
-static const bool SENSE_ENABLED[NUM_CHANNELS] = { true, true, true, true, true, true, true, true };
-
-// Sense-off jumper: a cap across GPIO21 and the G pin to its left (top row of
-// the header, horizontal) turns sensing off on every channel, so each channel
-// reports its commanded state. For a board with no sense wires fitted.
-// Read once at power-up, like the unit ID.
+// Every channel is sensed, and there's no setting to stop it: a circuit that couldn't show
+// a fault would look the same as the ones that can. A spare channel is off, and its input
+// is dead, so it just reads Off.
+//
+// Sense-off jumper, for the bench only: a cap across GPIO21 and the G pin to its left (top
+// row of the header, horizontal) turns sensing off on every channel, so each channel
+// reports its commanded state. For a board with no sense wires fitted. The touchscreen
+// shows an alert while it's fitted. Read once at power-up, like the unit ID.
 static const int PIN_SENSE_OFF = 21;
 
 // Input must be stable this long before a change is accepted.
@@ -104,13 +101,14 @@ static const uint32_t STATUS_INTERVAL_MS = 2000;
 // ---------------------------------------------------------------------------
 // PGN 61184 (proprietary, single frame). Bytes:
 //   0-1  0x9FFE: manufacturer 2046 (none registered), industry 4 (marine)
-//   2    type: 1 = set sensing, 2 = request settings, 0x81 = settings report
+//   2    type: 2 = request settings, 0x81 = settings report
 //   3    switch unit ID (bank instance)
-//   4    sensing, bit 0 = channel 1 (set and report)
+//   4    0xFF: every channel is sensed. Up to 0.5.0, bit 0 = channel 1 sensed
 //   5    report only: bit 0 = sense-off jumper fitted
 //   6-7  report only: the fault alarm's switch unit ID and channel. Channel 9 is the unit's own buzzer
 // Type 3 = set the fault alarm: 4 = its switch unit ID, 5 = its channel.
-// Types 4 and 5 are between touchscreens. Units ignore them.
+// Type 1 set the sensing up to 0.5.0. Type 4 is between touchscreens, as 5 was up to their 0.6.1.
+// Units ignore them.
 // A unit sends a report to everyone at start-up, when its settings change and
 // when asked. The same layout is in the touchscreen's src/unit_msg.h.
 //
@@ -123,5 +121,5 @@ static const uint32_t STATUS_INTERVAL_MS = 2000;
 // 5 relay board not answering.
 static const uint32_t PGN_SETTINGS = 61184;
 static const uint16_t SETTINGS_PREFIX = 0x9FFE;
-enum { SET_SENSING = 1, GET_SETTINGS = 2, SET_ALARM = 3, SETTINGS_REPORT = 0x81, FAULT_REPORT = 0x82 };
+enum { GET_SETTINGS = 2, SET_ALARM = 3, SETTINGS_REPORT = 0x81, FAULT_REPORT = 0x82 };
 enum { FR_NONE = 0, FR_BLEW = 1, FR_NO_OUTPUT = 2, FR_NO_SUPPLY = 3, FR_BYPASS = 4, FR_RELAY_BOARD = 5 };
