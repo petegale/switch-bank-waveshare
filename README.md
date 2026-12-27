@@ -105,6 +105,7 @@ Terminals are drawn where they sit on the case. `docs/wiring.html` is the same d
   The sense wire must be able to carry its circuit's full fuse current. If it can't, fit a 1 A inline fuse at the end where it joins the circuit. If that fuse blows, the circuit shows as Fault while it's on, so it can't go unnoticed.
 - **Heavy loads:** a channel can drive the coil of an automotive relay (CH8 in the diagram, with a 25 A one). Terminal 30 gets its own fuse straight from +12 V, no bigger than the relay's rating or the cable's. Use a relay with a resistor or diode built in across its coil, to protect the board relay's contacts. With a diode, 86 is usually the positive side: check the diagram on the relay. Sense terminal 87, so a blown main or coil fuse, or a failed relay, shows as Fault. That sense wire is on a bigger fuse than the others, so it usually needs the 1 A fuse, close to 87.
   To find which part failed, switch the circuit off and on and listen to the automotive relay. If it clicks, check the main fuse, then the relay and its connections. If it doesn't, check the coil's fuse and wiring, then swap in a spare relay.
+- **Two-wire masthead light** (NASA Supernova Combi, where swapping + and − changes tricolour to anchor): two relays, with its own one-fuse bypass. See [the diagram](docs/masthead_light.svg).
 - **CAN:** connect CANH and CANL to the backbone through a drop cable. Fit the board's 120R jumper only if it is at the end of the backbone.
 
 ### Bypass fuses: the safety fallback
