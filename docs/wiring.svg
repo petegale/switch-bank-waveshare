@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" role="img" aria-label="Wiring of the Waveshare relay unit and one 16-way dual-bus fuse box, terminals in their real positions. Top-row fuses A1 to A8 feed each relay COM. Each relay NO runs in a harness round the box to the bottom-row output screw B1 to B8, where the load wire leaves. The bottom row is normally empty for bypass. Loads return to the box's negative busbar. Channel 8 drives a 25A relay whose terminal 87 is sensed by DI8.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" role="img" aria-label="Wiring of the Waveshare relay unit and one 16-way dual-bus fuse box, terminals in their real positions. Top-row fuses A1 to A8 feed each relay COM. Each relay NO runs in a harness round the box to the bottom-row output screw B1 to B8, where the load wire leaves. The bottom row is normally empty for bypass. Loads return to the box's negative busbar. Channel 8 drives a 40A relay whose terminal 87 is sensed by DI8, through a 1A fuse.">
 <style>
 text{font:13px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#111111}
 .b{font-weight:700}.m{fill:#5b5650}.sm{font-size:12px}.xs{font-size:10.5px;fill:#5b5650}.tg{font-size:11px;font-weight:700}
@@ -185,6 +185,8 @@ text{font:13px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#111111}
 <path d="M200 745 H25 V60 H460 V145"/>
 </g>
 <g fill="#c8371e"><circle cx="200" cy="745" r="4.5"/></g>
+<g stroke="#c8371e"><rect x="100" y="738" width="50" height="14" fill="#ffffff" stroke-width="2"/><path d="M100 745 H150" stroke-width="1"/></g>
+<text x="125" y="768" class="sm acc" text-anchor="middle">1A fuse</text>
 <text x="285" y="174" class="sm" text-anchor="middle">⏚</text>
 <text x="310" y="174" class="sm" text-anchor="middle">L</text>
 <text x="335" y="174" class="sm" text-anchor="middle">H</text>
@@ -276,11 +278,12 @@ text{font:13px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#111111}
 <text x="1118" y="224" class="sm acc">to DI1–DI7</text>
 <text x="30" y="52" class="sm acc">sense CH8, from terminal 87</text>
 <text x="700" y="126" class="sm">0V</text>
-<text x="249" y="709" class="b" text-anchor="middle">25A relay</text>
+<text x="249" y="711" class="b" text-anchor="middle">40A relay</text>
+<text x="249" y="694" class="xs" text-anchor="middle">87a empty</text>
 <text x="305" y="676" class="xs" text-anchor="middle">86</text>
 <text x="186" y="701" class="xs">30</text>
 <text x="206" y="726" class="xs">87</text>
 <text x="290" y="726" class="xs" text-anchor="end">85</text>
-<text x="145" y="692" class="sm" text-anchor="middle">25A fuse</text>
-<text x="218" y="774" class="sm">25A load</text>
+<text x="145" y="692" class="sm" text-anchor="middle">own fuse</text>
+<text x="218" y="774" class="sm">heavy load</text>
 </svg>

@@ -49,7 +49,7 @@ tr.hl td{color:var(--accent);font-weight:600}
 
 <figure>
 <div class="scroll">
-<svg viewBox="0 0 1200 860" role="img" aria-label="Wiring of the Waveshare relay unit and one 16-way dual-bus fuse box, terminals in their real positions. Top-row fuses A1 to A8 feed each relay COM. Each relay NO runs in a harness round the box to the bottom-row output screw B1 to B8, where the load wire leaves. The bottom row is normally empty for bypass. Loads return to the box's negative busbar. Channel 8 drives a 25A relay whose terminal 87 is sensed by DI8.">
+<svg viewBox="0 0 1200 860" role="img" aria-label="Wiring of the Waveshare relay unit and one 16-way dual-bus fuse box, terminals in their real positions. Top-row fuses A1 to A8 feed each relay COM. Each relay NO runs in a harness round the box to the bottom-row output screw B1 to B8, where the load wire leaves. The bottom row is normally empty for bypass. Loads return to the box's negative busbar. Channel 8 drives a 40A relay whose terminal 87 is sensed by DI8, through a 1A fuse.">
 <path d="M284 370 H1110 V800 H319" fill="none" stroke="var(--band)" stroke-width="12" stroke-linejoin="round"/>
 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <rect x="260" y="150" width="800" height="180" rx="8" stroke-width="2.2"/>
@@ -229,6 +229,8 @@ tr.hl td{color:var(--accent);font-weight:600}
 <path d="M200 745 H25 V60 H460 V145"/>
 </g>
 <g fill="var(--accent)"><circle cx="200" cy="745" r="4.5"/></g>
+<g stroke="var(--accent)"><rect x="100" y="738" width="50" height="14" fill="var(--panel)" stroke-width="2"/><path d="M100 745 H150" stroke-width="1"/></g>
+<text x="125" y="768" class="sm acc" text-anchor="middle">1A fuse</text>
 <text x="285" y="174" class="sm" text-anchor="middle">⏚</text>
 <text x="310" y="174" class="sm" text-anchor="middle">L</text>
 <text x="335" y="174" class="sm" text-anchor="middle">H</text>
@@ -320,13 +322,14 @@ tr.hl td{color:var(--accent);font-weight:600}
 <text x="1118" y="224" class="sm acc">to DI1–DI7</text>
 <text x="30" y="52" class="sm acc">sense CH8, from terminal 87</text>
 <text x="700" y="126" class="sm">0V</text>
-<text x="249" y="709" class="b" text-anchor="middle">25A relay</text>
+<text x="249" y="711" class="b" text-anchor="middle">40A relay</text>
+<text x="249" y="694" class="xs" text-anchor="middle">87a empty</text>
 <text x="305" y="676" class="xs" text-anchor="middle">86</text>
 <text x="186" y="701" class="xs">30</text>
 <text x="206" y="726" class="xs">87</text>
 <text x="290" y="726" class="xs" text-anchor="end">85</text>
-<text x="145" y="692" class="sm" text-anchor="middle">25A fuse</text>
-<text x="218" y="774" class="sm">25A load</text>
+<text x="145" y="692" class="sm" text-anchor="middle">own fuse</text>
+<text x="218" y="774" class="sm">heavy load</text>
 </svg>
 </div>
 <figcaption>
@@ -341,11 +344,11 @@ tr.hl td{color:var(--accent);font-weight:600}
 <h2>How it works</h2>
 <div class="notes">
 <div><h3>The fuse box</h3><p>A 16-way dual-bus blade box (Switch Electronics, £19.94) with two rows of 8, a screw on every output and a negative busbar in the middle. Its two + buses each feed four columns, so link both studs to the +12V feed.</p></div>
-<div><h3>Top row: load fuses</h3><p>Each top-row fuse feeds its relay's COM terminal and protects the relay and the cable. The relays are rated 10A at 30V DC, so no fuse above 10A. Size each fuse to the cable as well. A8 only feeds the 25A relay's coil, so 3A is plenty.</p></div>
+<div><h3>Top row: load fuses</h3><p>Each top-row fuse feeds its relay's COM terminal and protects the relay and the cable. The relays are rated 10A at 30V DC, so no fuse above 10A. Size each fuse to the cable as well. A8 only feeds the 40A relay's coil, so 3A is plenty.</p></div>
 <div><h3>Bottom row: junction and bypass</h3><p>Each relay's NO runs on one wire to the bottom-row screw in its column, and the load and sense wires leave from the same screw, so each relay terminal takes one wire. The bottom row is normally empty. To bypass a relay, move its fuse down one row. Never fit both: two fuses in parallel no longer protect the cable.</p></div>
-<div><h3>Negative busbar</h3><p>Each load's negative returns here, along with the unit's input COM and the 25A relay's terminal 85. Every circuit's + out and − back then sit in one place.</p></div>
-<div><h3>25A relay</h3><p>CH8 only switches the coil, about 0.15A. Terminal 30 gets its own 25A fuse straight from +12V. Use a relay with a resistor or diode built in, to protect CH8's contacts. Bypass B8 energises the coil, so it won't help if the 25A relay itself fails.</p></div>
-<div><h3>Sense</h3><p>Each DI reads its bottom-row screw: crimp the thin sense wire into the load wire's ring and run it back with the NO wire. Relay on but load dead: <b>Fault</b> on the screen. Bypassed: shown as <b>On</b>. DI8 reads terminal 87, so it catches a failed 25A relay too. Fit a 1A inline fuse in that wire, close to 87: the 25A fuse is too big to protect it.</p></div>
+<div><h3>Negative busbar</h3><p>Each load's negative returns here, along with the unit's input COM and the 40A relay's terminal 85. Every circuit's + out and − back then sit in one place.</p></div>
+<div><h3>40A relay, for heavy loads</h3><p>Use the MAH-S-112-C-1R for all of them. Its built-in resistor protects CH8's contacts, and it works either way round. Don't swap in one with a diode. CH8 only switches the coil, about 0.16A. Terminal 30 gets its own fuse straight from +12V, sized for the circuit and its cable, and never above 40A. Leave 87a empty. Bypass B8 energises the coil, so it won't help if the 40A relay itself fails.</p></div>
+<div><h3>Sense</h3><p>Each DI reads its bottom-row screw: crimp the thin sense wire into the load wire's ring and run it back with the NO wire. Relay on but load dead: <b>Fault</b> on the screen. Bypassed: shown as <b>On</b>. DI8 reads terminal 87, so it catches a failed 40A relay too. Fit a 1A inline fuse in that wire, close to 87: the main fuse is too big to protect it.</p></div>
 <div class="warn"><h3>Check the inputs on the bench first</h3><p>Waveshare doesn't document how the inputs are wired. With COM (top edge) to 0V and 12V on DI1, <code>status</code> should show input 1 on. If not, COM goes to +12V instead.</p></div>
 <div class="warn"><h3>Every circuit in use is sensed</h3><p>Take off the sense-off jumper if there is one: it's for the bench only. A circuit in use with no sense wire shows <b>Fault</b> whenever it's on.</p></div>
 </div>
@@ -361,7 +364,7 @@ tr.hl td{color:var(--accent);font-weight:600}
 <tr><td>CH5</td><td>A5</td><td>B5</td><td>DI5</td><td>Deck</td><td>to cable, ≤10A</td></tr>
 <tr><td>CH6</td><td>A6</td><td>B6</td><td>DI6</td><td>Steam</td><td>to cable, ≤10A</td></tr>
 <tr><td>CH7</td><td>A7</td><td>B7</td><td>DI7</td><td>Cabin 1</td><td>to cable, ≤10A</td></tr>
-<tr class="hl"><td>CH8</td><td>A8</td><td>B8</td><td>DI8 from 87</td><td>Cabin 2 (rename for the 25A load)</td><td>3A, plus 25A on terminal 30</td></tr>
+<tr class="hl"><td>CH8</td><td>A8</td><td>B8</td><td>DI8 from 87</td><td>Cabin 2 (rename for the heavy load)</td><td>3A, plus its own on terminal 30</td></tr>
 </tbody>
 </table>
 </main>
