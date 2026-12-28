@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-#define FW_VERSION "0.5.0"   // sent to other devices on the network
+#define FW_VERSION "0.6.0"   // sent to other devices on the network
 
 // ---------------------------------------------------------------------------
 // Switch unit identity
