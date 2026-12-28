@@ -103,7 +103,7 @@ Terminals are drawn where they sit on the case. `docs/wiring.html` is the same d
 - **Negative busbar:** load negatives, the unit's input COM and the 25 A relay's terminal 85 all return here.
 - **Sense:** DIn is wired to channel n's bottom-row screw. Crimp the thin sense wire into the load wire's ring and run it back with the NO wire. Connect the DI block's COM terminal to the negative busbar and leave DGND unconnected. The inputs accept 5–36 V.
   The sense wire must be able to carry its circuit's full fuse current. If it can't, fit a 1 A inline fuse at the end where it joins the circuit. If that fuse blows, the circuit shows as Fault while it's on, so it can't go unnoticed.
-- **Heavy loads:** a channel can drive the coil of an automotive relay (CH8 in the diagram, with a 25 A one). Terminal 30 gets its own fuse straight from +12 V, no bigger than the relay's rating or the cable's. Use a relay with a resistor or diode built in across its coil, to protect the board relay's contacts. With a diode, 86 is usually the positive side: check the diagram on the relay. Sense terminal 87, so a blown main or coil fuse, or a failed relay, shows as Fault. That sense wire is on a bigger fuse than the others, so it usually needs the 1 A fuse, close to 87.
+- **Heavy loads:** a channel can drive the coil of an automotive relay (CH8 in the diagram, with a 25 A one). Terminal 30 gets its own fuse straight from +12 V, no bigger than the relay's rating or the cable's. Use a relay with a resistor or diode built in across its coil, to protect the board relay's contacts. With a diode, check the diagram on the relay for which side is positive: it's usually 86, as in the diagram, but 85 on types marked D1, such as the MAH-S-112-C-1D1. For those, swap the wires to 85 and 86. Sense terminal 87, so a blown main or coil fuse, or a failed relay, shows as Fault. That sense wire is on a bigger fuse than the others, so it usually needs the 1 A fuse, close to 87.
   To find which part failed, switch the circuit off and on and listen to the automotive relay. If it clicks, check the main fuse, then the relay and its connections. If it doesn't, check the coil's fuse and wiring, then swap in a spare relay.
 - **Two-wire masthead light** (NASA Supernova Combi, where swapping + and − changes tricolour to anchor): one ordinary channel with a 1 A fuse, for both lights. Its load wire goes to a two-position changeover switch (DPDT, on-on) labelled "Masthead: Tricolour / Anchor", and the two mast wires leave from there, connected as NASA's instructions show.
   The touchscreen turns the light on and off, and the switch chooses which one. The bypass works for both. The screen can't tell which is chosen, so look up and check.
@@ -187,6 +187,6 @@ Known problems are in the [issues](https://github.com/petegale/switch-bank-waves
 
 ## Files
 - `include/config.h`: unit ID jumper pins, board pins, input polarity, timings
-- `src/main.cpp`: NMEA 2000 set-up, the switch PGNs, the settings message, saved sensing, the buzzer, the fault alarm and the serial console
+- `src/main.cpp`: NMEA 2000 set-up, the switch PGNs, the settings message, the buzzer, the fault alarm and the serial console
 - `src/io.cpp`: relays (TCA9554), input debouncing and reading the ID and sense-off jumpers
 - `src/n2k_twai.cpp`: NMEA 2000 library glue for the ESP32-S3's CAN controller
