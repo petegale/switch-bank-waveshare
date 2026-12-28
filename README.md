@@ -123,7 +123,7 @@ Mount the relays in a row of holders and label each holder with its job. Every r
 ### Two-wire masthead light
 The NASA Supernova Combi has two wires up the mast. Red + and black − lights the tricolour, and the other way round lights the anchor light. Two relays do the swapping.
 
-Tricolour and Anchor are two ordinary channels, each with a 1 A fuse. "Screw" is the channel's bottom-row screw on the fuse box.
+Tricolour and Anchor are two ordinary channels, each with a 1 A fuse. "Screw" is the channel's bottom-row screw on the fuse box. They're at the bottom of [the diagram](docs/wiring.svg), which uses CH2 (Tri) and CH4 (Anchor).
 
 | Pin | 3. Masthead red wire | 4. Masthead black wire |
 |---|---|---|

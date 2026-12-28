@@ -49,7 +49,7 @@ tr.hl td{color:var(--accent);font-weight:600}
 
 <figure>
 <div class="scroll">
-<svg viewBox="0 0 1200 860" role="img" aria-label="Wiring of the Waveshare relay unit and one 16-way dual-bus fuse box, terminals in their real positions. Top-row fuses A1 to A8 feed each relay COM. Each relay NO runs in a harness round the box to the bottom-row output screw B1 to B8, where the load wire leaves. The bottom row is normally empty for bypass. Loads return to the box's negative busbar. Channel 8 drives a 40A relay whose terminal 87 is sensed by DI8, through a 1A fuse.">
+<svg viewBox="0 0 1200 1210" role="img" aria-label="Wiring of the Waveshare relay unit and one 16-way dual-bus fuse box, terminals in their real positions. Top-row fuses A1 to A8 feed each relay COM. Each relay NO runs in a harness round the box to the bottom-row output screw B1 to B8, where the load wire leaves. The bottom row is normally empty for bypass. Loads return to the box's negative busbar. Channel 8 drives a 40A relay whose terminal 87 is sensed by DI8, through a 1A fuse. Below, two more 40A relays swap the two masthead light wires: Tri feeds both coils and the red wire, Anchor feeds the black wire, and DI2 senses the red wire.">
 <path d="M284 370 H1110 V800 H319" fill="none" stroke="var(--band)" stroke-width="12" stroke-linejoin="round"/>
 <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 <rect x="260" y="150" width="800" height="180" rx="8" stroke-width="2.2"/>
@@ -140,9 +140,7 @@ tr.hl td{color:var(--accent);font-weight:600}
 <path d="M890 335 V370"/>
 <path d="M918 584 L925 598 V794"/>
 <path d="M912 584 L905 598 V678"/>
-<circle cx="905" cy="690" r="12"/><path d="M897 682 L913 698 M913 682 L897 698" stroke-width="1.4"/>
-<path d="M905 702 V706"/>
-<path d="M905 706 V714 M895 714 H915 M899 718 H911 M903 722 H907"/>
+<circle cx="905" cy="690" r="12"/>
 <path d="M815 361 V379" stroke="var(--panel)" stroke-width="7"/>
 <path d="M815 335 V425"/>
 <circle cx="815" cy="430" r="5" fill="var(--panel)" stroke-width="1.8"/>
@@ -164,9 +162,7 @@ tr.hl td{color:var(--accent);font-weight:600}
 <path d="M690 335 V370"/>
 <path d="M718 584 L725 598 V794"/>
 <path d="M712 584 L705 598 V678"/>
-<circle cx="705" cy="690" r="12"/><path d="M697 682 L713 698 M713 682 L697 698" stroke-width="1.4"/>
-<path d="M705 702 V706"/>
-<path d="M705 706 V714 M695 714 H715 M699 718 H711 M703 722 H707"/>
+<circle cx="705" cy="690" r="12"/>
 <path d="M615 361 V379" stroke="var(--panel)" stroke-width="7"/>
 <path d="M615 335 V425"/>
 <circle cx="615" cy="430" r="5" fill="var(--panel)" stroke-width="1.8"/>
@@ -267,6 +263,7 @@ tr.hl td{color:var(--accent);font-weight:600}
 <text x="940" y="316" class="xs" text-anchor="middle">NC</text>
 <text x="926" y="465" class="sm">A2</text>
 <text x="926" y="555" class="sm byt">B2</text>
+<text x="905" y="694" class="tg" text-anchor="middle">T</text>
 <text x="917" y="742" class="sm" text-anchor="end">Tri</text>
 <text x="815" y="296" class="b" text-anchor="middle">CH3</text>
 <text x="790" y="316" class="xs" text-anchor="middle">NO</text>
@@ -281,6 +278,7 @@ tr.hl td{color:var(--accent);font-weight:600}
 <text x="740" y="316" class="xs" text-anchor="middle">NC</text>
 <text x="726" y="465" class="sm">A4</text>
 <text x="726" y="555" class="sm byt">B4</text>
+<text x="705" y="694" class="tg" text-anchor="middle">A</text>
 <text x="717" y="742" class="sm" text-anchor="end">Anchor</text>
 <text x="615" y="296" class="b" text-anchor="middle">CH5</text>
 <text x="590" y="316" class="xs" text-anchor="middle">NO</text>
@@ -330,6 +328,47 @@ tr.hl td{color:var(--accent);font-weight:600}
 <text x="290" y="726" class="xs" text-anchor="end">85</text>
 <text x="145" y="692" class="sm" text-anchor="middle">own fuse</text>
 <text x="218" y="774" class="sm">heavy load</text>
+<path d="M60 850 H1110" stroke="var(--muted)" stroke-width="1"/>
+<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="215" cy="920" r="12"/><path d="M227 920 H730 M330 920 V980 M410 920 V980 M730 920 V980"/>
+<circle cx="1045" cy="945" r="12"/><path d="M1033 945 H890 V980"/>
+<rect x="300" y="980" width="220" height="80" rx="4"/>
+<path d="M330 980 V1008 M330 1032 V1060" stroke-width="1.4"/><rect x="320" y="1008" width="20" height="24" stroke-width="1.4"/>
+<path d="M410 980 V1010 M490 980 V1010 M450 1060 V1042 L487 1012" stroke-width="1.4"/>
+<path d="M330 1060 V1068 M320 1068 H340 M324 1072 H336 M328 1076 H332"/>
+<rect x="700" y="980" width="220" height="80" rx="4"/>
+<path d="M730 980 V1008 M730 1032 V1060" stroke-width="1.4"/><rect x="720" y="1008" width="20" height="24" stroke-width="1.4"/>
+<path d="M810 980 V1010 M890 980 V1010 M850 1060 V1042 L887 1012" stroke-width="1.4"/>
+<path d="M730 1060 V1068 M720 1068 H740 M724 1072 H736 M728 1076 H732"/>
+<path d="M490 980 V968 M480 968 H500 M484 964 H496 M488 960 H492 M810 980 V968 M800 968 H820 M804 964 H816 M808 960 H812"/>
+<path d="M450 1060 V1135 H575 M850 1060 V1135 H705"/><rect x="575" y="1113" width="130" height="44" rx="22"/>
+</g>
+<path d="M450 1100 H190" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="7 5" stroke-linecap="round"/>
+<g fill="currentColor"><circle cx="330" cy="920" r="4"/><circle cx="410" cy="920" r="4"/></g><circle cx="450" cy="1100" r="4.5" fill="var(--accent)"/>
+<text x="60" y="880" class="b">Two-wire masthead light: two more of the same 40A relays, drawn at rest</text>
+<text x="215" y="924" class="tg" text-anchor="middle">T</text>
+<text x="195" y="924" class="sm" text-anchor="end">from Tri, B2</text>
+<text x="1045" y="949" class="tg" text-anchor="middle">A</text>
+<text x="1065" y="949" class="sm">from Anchor, B4</text>
+<text x="336" y="994" class="xs">86</text>
+<text x="404" y="994" class="xs" text-anchor="end">87</text>
+<text x="484" y="994" class="xs" text-anchor="end">87a</text>
+<text x="336" y="1054" class="xs">85</text>
+<text x="456" y="1054" class="xs">30</text>
+<text x="736" y="994" class="xs">86</text>
+<text x="804" y="994" class="xs" text-anchor="end">87</text>
+<text x="884" y="994" class="xs" text-anchor="end">87a</text>
+<text x="736" y="1054" class="xs">85</text>
+<text x="856" y="1054" class="xs">30</text>
+<text x="530" y="1012" class="b">relay 3</text>
+<text x="530" y="1028" class="sm">red mast wire</text>
+<text x="930" y="1012" class="b">relay 4</text>
+<text x="930" y="1028" class="sm">black mast wire</text>
+<text x="460" y="1128" class="sm">red</text>
+<text x="840" y="1128" class="sm" text-anchor="end">black</text>
+<text x="640" y="1139" class="sm" text-anchor="middle">masthead light</text>
+<text x="182" y="1104" class="sm acc" text-anchor="end">sense Tri, to DI2</text>
+<text x="60" y="1190" class="sm m">Tri on: both relays pull in, so red is + and black is −.  Anchor on: neither does, so black is + and red is −.</text>
 </svg>
 </div>
 <figcaption>
@@ -349,6 +388,7 @@ tr.hl td{color:var(--accent);font-weight:600}
 <div><h3>Negative busbar</h3><p>Each load's negative returns here, along with the unit's input COM and the 40A relay's terminal 85. Every circuit's + out and − back then sit in one place.</p></div>
 <div><h3>40A relay, for heavy loads</h3><p>Use the MAH-S-112-C-1R for all of them. Its built-in resistor protects CH8's contacts, and it works either way round. Don't swap in one with a diode. CH8 only switches the coil, about 0.16A. Terminal 30 gets its own fuse straight from +12V, sized for the circuit and its cable, and never above 40A. Leave 87a empty. Bypass B8 energises the coil, so it won't help if the 40A relay itself fails.</p></div>
 <div><h3>Sense</h3><p>Each DI reads its bottom-row screw: crimp the thin sense wire into the load wire's ring and run it back with the NO wire. Relay on but load dead: <b>Fault</b> on the screen. Bypassed: shown as <b>On</b>. DI8 reads terminal 87, so it catches a failed 40A relay too. Fit a 1A inline fuse in that wire, close to 87: the main fuse is too big to protect it.</p></div>
+<div><h3>Two-wire masthead light</h3><p>Swapping + and − changes it from tricolour to anchor. Tri and Anchor are two ordinary channels, each with a 1A fuse, and relays 3 and 4 do the swapping. Set each to switch the other off on the touchscreen's setup page. The screen can't tell if relay 4 has failed, so look up after switching on.</p></div>
 <div class="warn"><h3>Check the inputs on the bench first</h3><p>Waveshare doesn't document how the inputs are wired. With COM (top edge) to 0V and 12V on DI1, <code>status</code> should show input 1 on. If not, COM goes to +12V instead.</p></div>
 <div class="warn"><h3>Every circuit in use is sensed</h3><p>Take off the sense-off jumper if there is one: it's for the bench only. A circuit in use with no sense wire shows <b>Fault</b> whenever it's on.</p></div>
 </div>
@@ -358,9 +398,9 @@ tr.hl td{color:var(--accent);font-weight:600}
 <thead><tr><th>Relay</th><th>Top row (load)</th><th>Bottom row (bypass)</th><th>Sense</th><th>Circuit (circuits.h)</th><th>Fuse size</th></tr></thead>
 <tbody>
 <tr><td>CH1</td><td>A1</td><td>B1</td><td>DI1</td><td>Nav</td><td>to cable, ≤10A</td></tr>
-<tr><td>CH2</td><td>A2</td><td>B2</td><td>DI2</td><td>Tri</td><td>to cable, ≤10A</td></tr>
+<tr><td>CH2</td><td>A2</td><td>B2</td><td>DI2 from the red mast wire</td><td>Tri</td><td>1A</td></tr>
 <tr><td>CH3</td><td>A3</td><td>B3</td><td>DI3</td><td>Stern</td><td>to cable, ≤10A</td></tr>
-<tr><td>CH4</td><td>A4</td><td>B4</td><td>DI4</td><td>Anchor</td><td>to cable, ≤10A</td></tr>
+<tr><td>CH4</td><td>A4</td><td>B4</td><td>DI4</td><td>Anchor</td><td>1A</td></tr>
 <tr><td>CH5</td><td>A5</td><td>B5</td><td>DI5</td><td>Deck</td><td>to cable, ≤10A</td></tr>
 <tr><td>CH6</td><td>A6</td><td>B6</td><td>DI6</td><td>Steam</td><td>to cable, ≤10A</td></tr>
 <tr><td>CH7</td><td>A7</td><td>B7</td><td>DI7</td><td>Cabin 1</td><td>to cable, ≤10A</td></tr>
