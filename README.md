@@ -107,9 +107,38 @@ Terminals are drawn where they sit on the case. `docs/wiring.html` is the same d
   Terminal 86 goes to the channel, 85 to negative and 87 to the load. Leave 87a empty. Terminal 30 gets its own fuse straight from +12 V, sized for the circuit (30 A for an autopilot or 20 A for sockets, say) and no bigger than the cable's rating or the relay's 40 A.
   Sense terminal 87, so a blown main or coil fuse, or a failed relay, shows as Fault. That sense wire is on a bigger fuse than the others, so give it its own 1 A fuse, close to 87.
   To find which part failed, switch the circuit off and on and listen to the automotive relay. If it clicks, check the main fuse, then the relay and its connections. If it doesn't, check the coil's fuse and wiring, then swap in a spare relay.
-- **Two-wire masthead light** (NASA Supernova Combi, where swapping + and − changes tricolour to anchor): one ordinary channel with a 1 A fuse, for both lights. Its load wire goes to a two-position changeover switch (DPDT, on-on) labelled "Masthead: Tricolour / Anchor", and the two mast wires leave from there, connected as NASA's instructions show.
-  The touchscreen turns the light on and off, and the switch chooses which one. The bypass works for both. The screen can't tell which is chosen, so look up and check.
+- **Two-wire masthead light:** two ordinary channels and two of the same relays, [below](#two-wire-masthead-light).
 - **CAN:** connect CANH and CANL to the backbone through a drop cable. Fit the board's 120R jumper only if it is at the end of the backbone.
+
+### Automotive relays: one row, all the same
+Mount the relays in a row of holders and label each holder with its job. Every relay is a MAH-S-112-C-1R, so any spare fits any holder.
+
+| Holder | Job |
+|---|---|
+| 1. Autopilot | on and off |
+| 2. Sockets | on and off |
+| 3. Masthead red wire | swaps + and − |
+| 4. Masthead black wire | swaps + and − |
+
+### Two-wire masthead light
+The NASA Supernova Combi has two wires up the mast. Red + and black − lights the tricolour, and the other way round lights the anchor light. Two relays do the swapping.
+
+Tricolour and Anchor are two ordinary channels, each with a 1 A fuse. "Screw" is the channel's bottom-row screw on the fuse box.
+
+| Pin | 3. Masthead red wire | 4. Masthead black wire |
+|---|---|---|
+| 86 | Tricolour screw | Tricolour screw |
+| 85 | Negative | Negative |
+| 30 | Red mast wire | Black mast wire |
+| 87 | Tricolour screw | Negative |
+| 87a | Negative | Anchor screw |
+
+- **Tricolour on:** both relays pull in. **Anchor on:** neither does. With both on, only the tricolour lights.
+- **Sense:** the tricolour's sense wire goes on the red mast wire, so it catches a failed red wire relay too. The anchor's goes on its screw, as usual. The 1 A fuses protect both.
+- **On the touchscreen's setup page,** set each to switch the other off when it comes on.
+- **Bypass:** both work as usual, one at a time, as long as the relays do.
+- **Look up after switching on.** The screen shows that a circuit has power, not that the light is lit, and it can't tell if the black wire relay has failed.
+- **Before connecting the mast,** check with a meter on the two mast wires that + and − swap between Tricolour and Anchor. This wiring hasn't been tried on a boat yet.
 
 ### Bypass fuses: the safety fallback
 Every circuit can be powered without the switch unit, by moving one fuse.
