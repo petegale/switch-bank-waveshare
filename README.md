@@ -108,7 +108,9 @@ Terminals are drawn where they sit on the case. `docs/wiring.html` is the same d
   Sense terminal 87, so a blown main or coil fuse, or a failed relay, shows as Fault. That sense wire is on a bigger fuse than the others, so give it its own 1 A fuse, close to 87.
   To find which part failed, switch the circuit off and on and listen to the automotive relay. If it clicks, check the main fuse, then the relay and its connections. If it doesn't, check the coil's fuse and wiring, then swap in a spare relay.
 - **Two-wire masthead light:** two ordinary channels and two of the same relays, [below](#two-wire-masthead-light).
-- **CAN:** connect CANH and CANL to the backbone through a drop cable. Fit the board's 120R jumper only if it is at the end of the backbone.
+- **NMEA 2000:** wire a drop cable to the CAN terminals: white to H, blue to L and black to the ground terminal beside them, as the port is isolated from the unit's own supply. Insulate the ends of the red wire and the bare screen. The unit has its own 12 V, so red must not join it.
+  Units close together can share one drop cable and T-piece, wired in parallel. Keep the cable and the wires to the furthest unit under 6 m in total.
+  Take the 120R jumper off every board, unless it's at the end of the backbone in place of a terminator. To check, turn the network off and measure between white and blue: about 60 Ω is right.
 
 ### Automotive relays: one row, all the same
 Mount the relays in a row of holders and label each holder with its job. Every relay is a MAH-S-112-C-1R, so any spare fits any holder.
