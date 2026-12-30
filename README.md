@@ -211,8 +211,8 @@ To release a version, set `FW_VERSION` in `include/config.h`, write `release-not
 
 ## Not done yet
 - The unit ID can't be set over the bus.
-- It runs on the bench with the touchscreens, but hasn't been tested with real loads, on the boat or with a chart plotter.
-- These run on a board, but have only been tested on a computer: the fault alarm, reporting a relay board that stops answering while running, dropping messages nobody acknowledges, telling plotters when a relay couldn't be switched, the new LED colours, warning of another unit with the same ID, and claiming the network address again after a break.
+- On a boat, one lighting circuit has been switched, sensed and bypassed, and the alarm has sounded for a real fault. That was from the serial console: it hasn't been on a boat's NMEA 2000 network yet, or used with a chart plotter. It works with the touchscreens on the bench.
+- These run on a board, but have only been tested on a computer: the fault alarm with a siren or more than one unit, reporting a relay board that stops answering while running, dropping messages nobody acknowledges, telling plotters when a relay couldn't be switched, the new LED colours, warning of another unit with the same ID, and claiming the network address again after a break.
 
 Known problems are in the [issues](https://github.com/petegale/switch-bank-waveshare/issues).
 
